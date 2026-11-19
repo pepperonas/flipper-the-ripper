@@ -198,6 +198,20 @@ class FakeSettingsRepository(initial: UserPreferences = UserPreferences()) : Set
     override suspend fun setDismissedUpdateVersion(version: String) {
         dismissedVersion.value = version
     }
+
+    val completed = MutableStateFlow(0)
+    override val completedDownloads: Flow<Int> = completed
+
+    override suspend fun incrementCompletedDownloads() {
+        completed.value += 1
+    }
+
+    val donationDone = MutableStateFlow(false)
+    override val donationPromptDone: Flow<Boolean> = donationDone
+
+    override suspend fun setDonationPromptDone() {
+        donationDone.value = true
+    }
 }
 
 class FakeClipboardRepository(var suggestion: ParsedUrl? = null) : ClipboardRepository {

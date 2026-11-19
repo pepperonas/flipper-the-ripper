@@ -16,6 +16,7 @@ import io.celox.flipperripper.domain.model.DownloadProgress
 import io.celox.flipperripper.domain.model.DownloadStatus
 import io.celox.flipperripper.domain.model.EngineResult
 import io.celox.flipperripper.testing.FakeMediaStoreWriter
+import io.celox.flipperripper.testing.FakeSettingsRepository
 import io.celox.flipperripper.testing.FakeYtDlpEngine
 import kotlinx.coroutines.test.runTest
 import org.junit.After
@@ -70,6 +71,7 @@ class DownloadQueueWorkerTest {
                 engine = engine,
                 mediaWriter = FakeMediaStoreWriter(),
                 notifier = DownloadNotifier(context),
+                settings = FakeSettingsRepository(),
             )
     }
 

@@ -11,6 +11,7 @@ import io.celox.flipperripper.domain.model.DownloadError
 import io.celox.flipperripper.domain.model.DownloadStatus
 import io.celox.flipperripper.domain.model.EngineResult
 import io.celox.flipperripper.testing.FakeMediaStoreWriter
+import io.celox.flipperripper.testing.FakeSettingsRepository
 import io.celox.flipperripper.testing.FakeYtDlpEngine
 import kotlinx.coroutines.test.runTest
 import org.junit.After
@@ -35,6 +36,7 @@ class DownloadRunnerTest {
     private lateinit var db: FlipperDatabase
     private lateinit var engine: FakeYtDlpEngine
     private lateinit var runner: DownloadRunner
+    private lateinit var settings: FakeSettingsRepository
 
     @Before
     fun setUp() {
@@ -43,6 +45,7 @@ class DownloadRunnerTest {
                 .allowMainThreadQueries()
                 .build()
         engine = FakeYtDlpEngine()
+        settings = FakeSettingsRepository()
         runner =
             DownloadRunner(
                 context = context,
@@ -50,6 +53,7 @@ class DownloadRunnerTest {
                 engine = engine,
                 mediaWriter = FakeMediaStoreWriter(),
                 notifier = DownloadNotifier(context),
+                settings = settings,
             )
     }
 
@@ -105,6 +109,19 @@ class DownloadRunnerTest {
             assertThat(phases).contains(DownloadStatus.RUNNING)
             assertThat(phases.last()).isEqualTo(DownloadStatus.PROCESSING)
             assertThat(statusOf()).isEqualTo(DownloadStatus.COMPLETED)
+            // The donation card counts saved downloads, apart from the history.
+            assertThat(settings.completed.value).isEqualTo(1)
+        }
+
+    @Test
+    fun `a failed download is not counted`() =
+        runTest {
+            givenRecord(DownloadStatus.QUEUED)
+            engine.downloadResult = EngineResult.Failure(DownloadError.Unavailable("gone"))
+
+            runner.run(ID) {}
+
+            assertThat(settings.completed.value).isEqualTo(0)
         }
 
     @Test
@@ -135,6 +152,7 @@ class DownloadRunnerTest {
                     engine = pausing,
                     mediaWriter = FakeMediaStoreWriter(),
                     notifier = DownloadNotifier(context),
+                    settings = FakeSettingsRepository(),
                 )
 
             val outcome = pausingRunner.run(ID) {}
@@ -192,6 +210,7 @@ class DownloadRunnerTest {
             engine = capturing,
             mediaWriter = FakeMediaStoreWriter(),
             notifier = DownloadNotifier(context),
+            settings = FakeSettingsRepository(),
         ).run(ID) {}
         return requireNotNull(captured)
     }

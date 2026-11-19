@@ -189,4 +189,7 @@
 
     <string name="action_ok">OK</string>
     <string name="action_cancel">Cancel</string>
+    <string name="home_donate_title">Already %1$d downloads saved</string>
+    <string name="home_donate_body">Flipper the Ripper is free, ad-free and open source. If it saves you time, a small donation keeps it going. This note shows only once.</string>
+    <string name="home_donate_dismiss">Close</string>
 </resources>

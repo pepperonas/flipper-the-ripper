@@ -186,4 +186,7 @@
 
     <string name="action_ok">OK</string>
     <string name="action_cancel">Abbrechen</string>
+    <string name="home_donate_title">Schon %1$d Downloads gespeichert</string>
+    <string name="home_donate_body">Flipper the Ripper ist kostenlos, werbefrei und Open Source. Wenn dir die App Zeit spart, hilft eine kleine Spende, sie weiterzuentwickeln. Dieser Hinweis erscheint nur einmal.</string>
+    <string name="home_donate_dismiss">Schließen</string>
 </resources>

@@ -52,4 +52,14 @@ interface SettingsRepository {
     val notifiedUpdateVersion: Flow<String?>
 
     suspend fun setNotifiedUpdateVersion(version: String)
+
+    /** Downloads that finished and were saved, counted for good — clearing the history keeps it. */
+    val completedDownloads: Flow<Int>
+
+    suspend fun incrementCompletedDownloads()
+
+    /** The one-time donation card was answered (donated or dismissed); it never comes back. */
+    val donationPromptDone: Flow<Boolean>
+
+    suspend fun setDonationPromptDone()
 }

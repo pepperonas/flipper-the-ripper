@@ -5,6 +5,7 @@ import androidx.datastore.core.DataStore
 import androidx.datastore.preferences.core.Preferences
 import androidx.datastore.preferences.core.booleanPreferencesKey
 import androidx.datastore.preferences.core.edit
+import androidx.datastore.preferences.core.intPreferencesKey
 import androidx.datastore.preferences.core.longPreferencesKey
 import androidx.datastore.preferences.core.stringPreferencesKey
 import androidx.datastore.preferences.preferencesDataStore
@@ -40,6 +41,8 @@ constructor(@ApplicationContext private val context: Context) : SettingsReposito
         val KNOWN_UPDATE_VERSION = stringPreferencesKey("known_update_version")
         val KNOWN_UPDATE_URL = stringPreferencesKey("known_update_url")
         val DISMISSED_UPDATE_VERSION = stringPreferencesKey("dismissed_update_version")
+        val COMPLETED_DOWNLOADS = intPreferencesKey("completed_downloads")
+        val DONATION_PROMPT_DONE = booleanPreferencesKey("donation_prompt_done")
     }
 
     override val preferences: Flow<UserPreferences> =
@@ -119,5 +122,19 @@ constructor(@ApplicationContext private val context: Context) : SettingsReposito
 
     override suspend fun setNotifiedUpdateVersion(version: String) {
         context.dataStore.edit { it[Keys.NOTIFIED_UPDATE_VERSION] = version }
+    }
+
+    override val completedDownloads: Flow<Int> =
+        context.dataStore.data.map { it[Keys.COMPLETED_DOWNLOADS] ?: 0 }
+
+    override suspend fun incrementCompletedDownloads() {
+        context.dataStore.edit { it[Keys.COMPLETED_DOWNLOADS] = (it[Keys.COMPLETED_DOWNLOADS] ?: 0) + 1 }
+    }
+
+    override val donationPromptDone: Flow<Boolean> =
+        context.dataStore.data.map { it[Keys.DONATION_PROMPT_DONE] ?: false }
+
+    override suspend fun setDonationPromptDone() {
+        context.dataStore.edit { it[Keys.DONATION_PROMPT_DONE] = true }
     }
 }

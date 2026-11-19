@@ -18,6 +18,7 @@ import io.celox.flipperripper.domain.usecase.ResolveUrlUseCase
 import io.celox.flipperripper.domain.usecase.ResolveVideoInfoUseCase
 import io.celox.flipperripper.domain.usecase.StartDownloadUseCase
 import io.celox.flipperripper.domain.util.AppVersions
+import io.celox.flipperripper.domain.util.DonationPrompt
 import io.celox.flipperripper.domain.util.UrlParser
 import io.celox.flipperripper.ui.AppNavTarget
 import io.celox.flipperripper.ui.AppNavigator
@@ -110,6 +111,17 @@ constructor(
                 notice to install
             }.collect { (notice, install) -> _state.update { it.copy(updateNotice = notice, updateInstall = install) } }
         }
+        viewModelScope.launch {
+            combine(settingsRepository.completedDownloads, settingsRepository.donationPromptDone) { count, done ->
+                DonationPrompt.shouldShow(count, done)
+            }.collect { show -> _state.update { it.copy(donationPrompt = show) } }
+        }
+    }
+
+    /** Answers the donation card — donated or dismissed, it does not come back. */
+    fun answerDonationPrompt() {
+        _state.update { it.copy(donationPrompt = false) }
+        viewModelScope.launch { settingsRepository.setDonationPromptDone() }
     }
 
     /** Downloads, verifies and installs the newest release inside the app. */

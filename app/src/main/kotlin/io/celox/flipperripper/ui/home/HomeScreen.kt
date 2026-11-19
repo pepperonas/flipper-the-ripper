@@ -70,15 +70,18 @@ import io.celox.flipperripper.R
 import io.celox.flipperripper.data.update.AppUpdateChecker
 import io.celox.flipperripper.domain.model.UpdateFailure
 import io.celox.flipperripper.domain.model.UpdateInstallState
+import io.celox.flipperripper.domain.util.DonationPrompt
 import io.celox.flipperripper.ui.components.AppMark
 import io.celox.flipperripper.ui.components.ExpressiveLoadingIndicator
 import io.celox.flipperripper.ui.components.PlatformBadge
 import io.celox.flipperripper.ui.components.springPressed
 import io.celox.flipperripper.ui.motion.fadeRiseIn
+import io.celox.flipperripper.ui.settings.AboutLinks
 import io.celox.flipperripper.ui.theme.FieldShape
 import io.celox.flipperripper.ui.theme.Sizes
 import io.celox.flipperripper.ui.theme.Spacing
 import io.celox.flipperripper.ui.util.ObserveAsEvents
+import io.celox.flipperripper.ui.util.openUrl
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -175,6 +178,24 @@ fun HomeScreen(onSignInToInstagram: () -> Unit = {}, viewModel: HomeViewModel = 
                         )
                         Spacer(Modifier.height(Spacing.md))
                     }
+                }
+            }
+
+            // Never beside an update card: one request at a time.
+            AnimatedVisibility(
+                visible = state.donationPrompt && state.updateNotice == null,
+                enter = fadeIn() + scaleIn(initialScale = 0.9f),
+                exit = fadeOut(),
+            ) {
+                Column {
+                    DonationCard(
+                        onDonate = {
+                            viewModel.answerDonationPrompt()
+                            context.openUrl(AboutLinks.donateUrl())
+                        },
+                        onDismiss = { viewModel.answerDonationPrompt() },
+                    )
+                    Spacer(Modifier.height(Spacing.md))
                 }
             }
 
@@ -469,6 +490,36 @@ private fun UpdateNoticeCard(
                         }
                     }
                 }
+            }
+        }
+    }
+}
+
+@Composable
+private fun DonationCard(onDonate: () -> Unit, onDismiss: () -> Unit) {
+    val donateInteraction = remember { MutableInteractionSource() }
+    val onColor = MaterialTheme.colorScheme.onTertiaryContainer
+    Card(
+        shape = MaterialTheme.shapes.extraLarge,
+        colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.tertiaryContainer),
+        modifier = Modifier.fillMaxWidth(),
+    ) {
+        Column(Modifier.padding(Spacing.xl)) {
+            Text(
+                stringResource(R.string.home_donate_title, DonationPrompt.THRESHOLD),
+                style = MaterialTheme.typography.titleMediumEmphasized,
+                color = onColor,
+            )
+            Spacer(Modifier.height(Spacing.xs))
+            Text(stringResource(R.string.home_donate_body), style = MaterialTheme.typography.bodySmall, color = onColor)
+            Spacer(Modifier.height(Spacing.md))
+            Row(horizontalArrangement = Arrangement.spacedBy(Spacing.sm)) {
+                Button(
+                    onClick = onDonate,
+                    interactionSource = donateInteraction,
+                    modifier = Modifier.springPressed(donateInteraction),
+                ) { Text(stringResource(R.string.about_donate)) }
+                TextButton(onClick = onDismiss) { Text(stringResource(R.string.home_donate_dismiss)) }
             }
         }
     }

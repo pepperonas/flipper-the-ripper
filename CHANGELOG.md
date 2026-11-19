@@ -12,6 +12,12 @@ section for the version in `app/build.gradle.kts` exists before anything is tagg
 
 ## [Unreleased]
 
+### Added
+- **A one-time donation note.** After 20 saved downloads, Home shows a small card asking for a
+  donation via PayPal. Either button closes it for good. The count is kept apart from the history,
+  so clearing the history does not bring the card back.
+- **Sponsor button on GitHub** (`.github/FUNDING.yml`), pointing to the same PayPal page.
+
 ## [1.14.0] - 2026-09-26
 
 Updates install from inside the app — no browser, no download that hangs at 100 %.

@@ -34,6 +34,8 @@ data class HomeUiState(
     val updateNotice: AppUpdate? = null,
     /** The in-app update, once started (download, verify, install). */
     val updateInstall: UpdateInstallState = UpdateInstallState.Idle,
+    /** The one-time donation card (see [io.celox.flipperripper.domain.util.DonationPrompt]). */
+    val donationPrompt: Boolean = false,
 ) {
     val canDownload: Boolean get() = detectedPlatform != null && urlInput.isNotBlank()
 

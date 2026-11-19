@@ -327,6 +327,25 @@ class HomeViewModelTest {
         }
 
     @Test
+    fun `donation card shows after twenty saved downloads and answering hides it for good`() =
+        runTest {
+            val vm = createViewModel()
+            settings.completed.value = 19
+            advanceUntilIdle()
+            assertThat(vm.state.value.donationPrompt).isFalse()
+            settings.completed.value = 20
+            advanceUntilIdle()
+            assertThat(vm.state.value.donationPrompt).isTrue()
+            vm.answerDonationPrompt()
+            advanceUntilIdle()
+            assertThat(vm.state.value.donationPrompt).isFalse()
+            assertThat(settings.donationDone.value).isTrue()
+            settings.completed.value = 500
+            advanceUntilIdle()
+            assertThat(vm.state.value.donationPrompt).isFalse()
+        }
+
+    @Test
     fun `engine readiness is reflected in state`() =
         runTest {
             engineRepo.setReady(false)

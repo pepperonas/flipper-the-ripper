@@ -16,11 +16,13 @@ import io.celox.flipperripper.domain.model.DownloadMode
 import io.celox.flipperripper.domain.model.DownloadPhases
 import io.celox.flipperripper.domain.model.DownloadStatus
 import io.celox.flipperripper.domain.model.EngineResult
+import io.celox.flipperripper.domain.repository.SettingsRepository
 import io.celox.flipperripper.util.MediaIntents
 import kotlinx.coroutines.channels.Channel
 import kotlinx.coroutines.coroutineScope
 import kotlinx.coroutines.launch
 import java.io.File
+import java.io.IOException
 import javax.inject.Inject
 import javax.inject.Singleton
 
@@ -58,6 +60,7 @@ constructor(
     private val engine: YtDlpEngine,
     private val mediaWriter: MediaStoreWriter,
     private val notifier: DownloadNotifier,
+    private val settings: SettingsRepository,
 ) {
     /** One phase change on its way to the record and the notification. */
     private data class Phase(val status: DownloadStatus, val percent: Float?)
@@ -243,6 +246,12 @@ constructor(
                     sizeBytes = saved.value.sizeBytes,
                     updatedAt = now(),
                 )
+                // Counted apart from the history, so clearing it does not reset the count. A settings
+                // write that fails must not turn a saved file into a failed download.
+                try {
+                    settings.incrementCompletedDownloads()
+                } catch (_: IOException) {
+                }
                 notifier.notifyCompleted(
                     DownloadNotificationIds.terminal(id),
                     saved.value.displayName,

@@ -164,4 +164,7 @@
     <string name="share_target_long">Télécharger ce lien</string>
     <string name="action_ok">OK</string>
     <string name="action_cancel">Annuler</string>
+    <string name="home_donate_title">Déjà %1$d téléchargements enregistrés</string>
+    <string name="home_donate_body">Flipper the Ripper est gratuit, sans publicité et open source. S\'il vous fait gagner du temps, un petit don aide à le faire vivre. Ce message ne s\'affiche qu\'une fois.</string>
+    <string name="home_donate_dismiss">Fermer</string>
 </resources>
