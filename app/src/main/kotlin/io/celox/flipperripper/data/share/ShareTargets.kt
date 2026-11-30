@@ -43,5 +43,15 @@ object ShareTargets {
         }
     }
 
+    /**
+     * Tells the system a link was just shared into the app. Android ranks the suggested row of its
+     * share sheet by how often a target is actually used; without this report the shortcut stays
+     * published but never climbs, and in apps that open the system sheet only behind "More" it is
+     * the only signal the system gets. Best-effort like [publish].
+     */
+    fun reportUsed(context: Context) {
+        runCatching { ShortcutManagerCompat.reportShortcutUsed(context, ShareShortcut.ID) }
+    }
+
     private const val MAIN_ACTIVITY = "io.celox.flipperripper.ui.MainActivity"
 }

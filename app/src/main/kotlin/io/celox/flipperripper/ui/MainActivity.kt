@@ -15,6 +15,7 @@ import androidx.core.content.ContextCompat
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import dagger.hilt.android.AndroidEntryPoint
 import io.celox.flipperripper.BuildConfig
+import io.celox.flipperripper.data.share.ShareTargets
 import io.celox.flipperripper.data.share.SharedText
 import io.celox.flipperripper.data.update.AppUpdateInstaller
 import io.celox.flipperripper.data.update.UpdateCoordinator
@@ -80,6 +81,8 @@ class MainActivity : ComponentActivity() {
         }
         if (intent == null || !SharedText.isShare(intent.action, intent.type)) return
         intent.getStringExtra(Intent.EXTRA_TEXT)?.let { incomingLinkBus.post(it) }
+        // Feeds the share sheet's ranking, so the app moves up the suggested row with use.
+        ShareTargets.reportUsed(this)
         // A link is about to hit the extractor — the freshest moment to make sure yt-dlp and the app
         // itself are current. Throttled + best-effort inside the coordinator.
         updateCoordinator.runChecksAsync()
