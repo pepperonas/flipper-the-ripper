@@ -12,11 +12,20 @@ section for the version in `app/build.gradle.kts` exists before anything is tagg
 
 ## [Unreleased]
 
+## [1.15.0] - 2026-11-30
+
+A one-time donation note, and the app moves up the share sheet the more it is used.
+
 ### Added
 - **A one-time donation note.** After 20 saved downloads, Home shows a small card asking for a
   donation via PayPal. Either button closes it for good. The count is kept apart from the history,
   so clearing the history does not bring the card back.
 - **Sponsor button on GitHub** (`.github/FUNDING.yml`), pointing to the same PayPal page.
+
+### Changed
+- **The app climbs the suggested row of the Android share sheet with use.** Every link shared into
+  it is now reported to the system, which ranks that row by use. Apps with their own share panel
+  (TikTok, YouTube, Facebook) still list the app only behind "More"; their panel is fixed by them.
 
 ## [1.14.0] - 2026-09-26
 
