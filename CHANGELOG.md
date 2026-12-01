@@ -12,6 +12,21 @@ section for the version in `app/build.gradle.kts` exists before anything is tagg
 
 ## [Unreleased]
 
+## [1.15.1] - 2026-12-01
+
+Updates show up sooner, and you can ask for one yourself.
+
+### Added
+- **"Check for app updates" in Settings → About.** It asks right away and says whether a newer
+  version exists, that this one is the newest, or that the check failed (offline). A newer version
+  comes with an "Install" action that leads to the update card on Home, even if that card was
+  dismissed before.
+
+### Fixed
+- **A new release stayed invisible for up to half a day.** The app asked at most every 12 hours and
+  only on start or a shared link; 1.15.0 came out just after such a check. It now asks at most once an
+  hour and also whenever the app comes back to the foreground.
+
 ## [1.15.0] - 2026-11-30
 
 A one-time donation note, and the app moves up the share sheet the more it is used.

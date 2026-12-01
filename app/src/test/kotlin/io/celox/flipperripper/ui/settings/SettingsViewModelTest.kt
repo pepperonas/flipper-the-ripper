@@ -2,11 +2,16 @@ package io.celox.flipperripper.ui.settings
 
 import app.cash.turbine.test
 import com.google.common.truth.Truth.assertThat
+import io.celox.flipperripper.data.update.AppReleaseWatcher
+import io.celox.flipperripper.domain.model.AppUpdate
 import io.celox.flipperripper.domain.model.EngineResult
 import io.celox.flipperripper.domain.model.EngineUpdateOutcome
 import io.celox.flipperripper.domain.model.QualityChoice
 import io.celox.flipperripper.domain.model.ThemeMode
+import io.celox.flipperripper.domain.repository.AppReleaseSource
+import io.celox.flipperripper.domain.repository.UpdateNotifications
 import io.celox.flipperripper.domain.usecase.UpdateEngineUseCase
+import io.celox.flipperripper.domain.util.AppVersions
 import io.celox.flipperripper.testing.FakeEngineRepository
 import io.celox.flipperripper.testing.FakeSettingsRepository
 import io.celox.flipperripper.testing.MainDispatcherRule
@@ -24,13 +29,68 @@ class SettingsViewModelTest {
     private val settings = FakeSettingsRepository()
     private val engineRepo = FakeEngineRepository()
 
+    private var latestRelease: AppUpdate? = null
+
     private fun createViewModel() =
         SettingsViewModel(
             settings,
             io.celox.flipperripper.testing.FakeBackendConfigRepository(),
             UpdateEngineUseCase(engineRepo),
             io.celox.flipperripper.data.engine.InstagramSession { false },
-        )
+            AppReleaseWatcher(
+                source = object : AppReleaseSource {
+                    override suspend fun fetchLatestRelease() = latestRelease
+                },
+                settings = settings,
+                notifications = object : UpdateNotifications {
+                    override fun show(update: AppUpdate) = true
+                },
+            ),
+        ).apply { installedVersion = "1.14.0" }
+
+    @Test
+    fun `a manual check reports a newer release and brings the dismissed Home card back`() =
+        runTest {
+            latestRelease = AppUpdate("v1.15.0", "https://example.org")
+            settings.dismissedVersion.value = "v1.15.0"
+            val vm = createViewModel()
+            vm.messages.test {
+                vm.checkAppUpdateNow()
+                advanceUntilIdle()
+                assertThat(awaitItem()).isEqualTo(SettingsMessage.AppUpdateAvailable("1.15.0"))
+                cancelAndIgnoreRemainingEvents()
+            }
+            assertThat(settings.knownUpdate.value?.version).isEqualTo("v1.15.0")
+            assertThat(AppVersions.visibleUpdate("1.14.0", settings.knownUpdate.value, settings.dismissedVersion.value))
+                .isNotNull()
+            assertThat(vm.checkingApp.value).isFalse()
+        }
+
+    @Test
+    fun `a manual check on the newest build says so`() =
+        runTest {
+            latestRelease = AppUpdate("v1.14.0", "https://example.org")
+            val vm = createViewModel()
+            vm.messages.test {
+                vm.checkAppUpdateNow()
+                advanceUntilIdle()
+                assertThat(awaitItem()).isEqualTo(SettingsMessage.AppUpToDate)
+                cancelAndIgnoreRemainingEvents()
+            }
+        }
+
+    @Test
+    fun `a manual check without network is a failure, not up to date`() =
+        runTest {
+            latestRelease = null
+            val vm = createViewModel()
+            vm.messages.test {
+                vm.checkAppUpdateNow()
+                advanceUntilIdle()
+                assertThat(awaitItem()).isEqualTo(SettingsMessage.AppCheckFailed)
+                cancelAndIgnoreRemainingEvents()
+            }
+        }
 
     @Test
     fun `setters update preferences`() =

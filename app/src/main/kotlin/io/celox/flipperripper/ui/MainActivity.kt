@@ -66,6 +66,12 @@ class MainActivity : ComponentActivity() {
         }
     }
 
+    override fun onStart() {
+        super.onStart()
+        // Coming back to the app is when an update notice is useful; the checks are throttled inside.
+        updateCoordinator.runChecksAsync()
+    }
+
     override fun onNewIntent(intent: Intent) {
         super.onNewIntent(intent)
         setIntent(intent)

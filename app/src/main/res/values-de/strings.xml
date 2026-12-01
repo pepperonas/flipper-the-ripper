@@ -189,4 +189,10 @@
     <string name="home_donate_title">Schon %1$d Downloads gespeichert</string>
     <string name="home_donate_body">Flipper the Ripper ist kostenlos, werbefrei und Open Source. Wenn dir die App Zeit spart, hilft eine kleine Spende, sie weiterzuentwickeln. Dieser Hinweis erscheint nur einmal.</string>
     <string name="home_donate_dismiss">Schließen</string>
+    <string name="about_check_update">Nach App-Updates suchen</string>
+    <string name="about_check_update_running">Suche…</string>
+    <string name="about_update_available">Version %1$s ist verfügbar</string>
+    <string name="about_update_install">Installieren</string>
+    <string name="about_update_current">Du hast die neueste Version</string>
+    <string name="about_update_check_failed">Update-Prüfung fehlgeschlagen — bist du online?</string>
 </resources>

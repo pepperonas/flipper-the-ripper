@@ -164,7 +164,10 @@ fun FlipperApp(appNavigator: AppNavigator) {
                     }
                 },
             ) {
-                SettingsScreen(onOpenInstagramLogin = { navController.navigate(INSTAGRAM_LOGIN_ROUTE) })
+                SettingsScreen(
+                    onOpenInstagramLogin = { navController.navigate(INSTAGRAM_LOGIN_ROUTE) },
+                    onOpenHome = { navController.navigateToTab(Destination.HOME.route) },
+                )
             }
             composable(
                 INSTAGRAM_LOGIN_ROUTE,

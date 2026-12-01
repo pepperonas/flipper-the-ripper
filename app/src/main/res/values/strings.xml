@@ -192,4 +192,10 @@
     <string name="home_donate_title">Already %1$d downloads saved</string>
     <string name="home_donate_body">Flipper the Ripper is free, ad-free and open source. If it saves you time, a small donation keeps it going. This note shows only once.</string>
     <string name="home_donate_dismiss">Close</string>
+    <string name="about_check_update">Check for app updates</string>
+    <string name="about_check_update_running">Checking…</string>
+    <string name="about_update_available">Version %1$s is available</string>
+    <string name="about_update_install">Install</string>
+    <string name="about_update_current">You have the newest version</string>
+    <string name="about_update_check_failed">Could not check for updates — are you online?</string>
 </resources>

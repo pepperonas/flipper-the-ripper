@@ -167,4 +167,10 @@
     <string name="home_donate_title">Déjà %1$d téléchargements enregistrés</string>
     <string name="home_donate_body">Flipper the Ripper est gratuit, sans publicité et open source. S\'il vous fait gagner du temps, un petit don aide à le faire vivre. Ce message ne s\'affiche qu\'une fois.</string>
     <string name="home_donate_dismiss">Fermer</string>
+    <string name="about_check_update">Rechercher des mises à jour</string>
+    <string name="about_check_update_running">Recherche…</string>
+    <string name="about_update_available">La version %1$s est disponible</string>
+    <string name="about_update_install">Installer</string>
+    <string name="about_update_current">Vous avez la dernière version</string>
+    <string name="about_update_check_failed">Vérification impossible — êtes-vous en ligne ?</string>
 </resources>

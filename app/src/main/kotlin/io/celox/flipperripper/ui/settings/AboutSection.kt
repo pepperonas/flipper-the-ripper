@@ -16,10 +16,12 @@ import androidx.compose.material.icons.outlined.Description
 import androidx.compose.material.icons.outlined.Favorite
 import androidx.compose.material.icons.outlined.Language
 import androidx.compose.material.icons.outlined.Public
+import androidx.compose.material.icons.outlined.SystemUpdate
 import androidx.compose.material3.AssistChip
 import androidx.compose.material3.AssistChipDefaults
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
+import androidx.compose.material3.FilledTonalButton
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
@@ -34,6 +36,7 @@ import androidx.compose.ui.unit.dp
 import io.celox.flipperripper.BuildConfig
 import io.celox.flipperripper.R
 import io.celox.flipperripper.ui.components.AppMark
+import io.celox.flipperripper.ui.components.ExpressiveLoadingIndicator
 import io.celox.flipperripper.ui.components.springPressed
 import io.celox.flipperripper.ui.theme.Sizes
 import io.celox.flipperripper.ui.theme.Spacing
@@ -47,7 +50,7 @@ import io.celox.flipperripper.ui.util.openUrl
  */
 @OptIn(ExperimentalLayoutApi::class)
 @Composable
-fun AboutSection(onOpenFailed: () -> Unit) {
+fun AboutSection(onOpenFailed: () -> Unit, checkingUpdate: Boolean = false, onCheckUpdate: () -> Unit = {}) {
     val context = LocalContext.current
     fun open(url: String) {
         if (!context.openUrl(url)) onOpenFailed()
@@ -62,6 +65,26 @@ fun AboutSection(onOpenFailed: () -> Unit) {
                 style = MaterialTheme.typography.bodySmall,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
             )
+        }
+    }
+
+    Spacer(Modifier.height(Spacing.md))
+    val checkInteraction = remember { MutableInteractionSource() }
+    FilledTonalButton(
+        onClick = onCheckUpdate,
+        enabled = !checkingUpdate,
+        interactionSource = checkInteraction,
+        modifier = Modifier.height(Sizes.buttonHeight).springPressed(checkInteraction),
+    ) {
+        // A network round trip: the button says it is busy instead of looking ignored.
+        if (checkingUpdate) {
+            ExpressiveLoadingIndicator(modifier = Modifier.size(ButtonDefaults.IconSize))
+            Spacer(Modifier.size(ButtonDefaults.IconSpacing))
+            Text(stringResource(R.string.about_check_update_running))
+        } else {
+            Icon(Icons.Outlined.SystemUpdate, contentDescription = null, modifier = Modifier.size(ButtonDefaults.IconSize))
+            Spacer(Modifier.size(ButtonDefaults.IconSpacing))
+            Text(stringResource(R.string.about_check_update))
         }
     }
 

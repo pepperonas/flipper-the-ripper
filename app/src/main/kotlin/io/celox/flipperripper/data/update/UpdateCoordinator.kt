@@ -26,7 +26,7 @@ import javax.inject.Singleton
  *     update notice and a notification is posted when it is newer than the installed build. The
  *     same check also runs twice a day in the background ([AppUpdateCheckWorker]).
  *
- * Called from app start AND from every shared-in link ([io.celox.flipperripper.ui.MainActivity]) —
+ * Called from app start, from every return to the foreground, AND from every shared-in link ([io.celox.flipperripper.ui.MainActivity]) —
  * a warm process never re-runs `Application.onCreate`, so start-only checks went stale exactly for
  * the people who keep the app in the background and share links into it.
  *
@@ -82,6 +82,10 @@ constructor(
 
     private companion object {
         const val ENGINE_UPDATE_INTERVAL_MS = 12L * 60 * 60 * 1000 // 12 hours
-        const val APP_CHECK_INTERVAL_MS = 12L * 60 * 60 * 1000 // 12 hours
+
+        // One hour, not twelve: the release check is a single small request to latest.json (no rate
+        // limit), and with twelve hours a release published right after a check stayed invisible for
+        // half a day — 1.15.0 did exactly that. The background worker keeps its own 12-hour period.
+        const val APP_CHECK_INTERVAL_MS = 60L * 60 * 1000 // 1 hour
     }
 }

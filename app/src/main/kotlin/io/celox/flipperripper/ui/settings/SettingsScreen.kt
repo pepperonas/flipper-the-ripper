@@ -21,8 +21,10 @@ import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Scaffold
+import androidx.compose.material3.SnackbarDuration
 import androidx.compose.material3.SnackbarHost
 import androidx.compose.material3.SnackbarHostState
+import androidx.compose.material3.SnackbarResult
 import androidx.compose.material3.Switch
 import androidx.compose.material3.Text
 import androidx.compose.material3.TopAppBar
@@ -57,6 +59,7 @@ import kotlinx.coroutines.launch
 @Composable
 fun SettingsScreen(
     onOpenInstagramLogin: () -> Unit = {},
+    onOpenHome: () -> Unit = {},
     viewModel: SettingsViewModel = hiltViewModel(),
 ) {
     val prefs by viewModel.preferences.collectAsStateWithLifecycle()
@@ -70,12 +73,28 @@ fun SettingsScreen(
     val engineCurrentMsg = stringResource(R.string.settings_engine_already_current)
     val engineUnknownFmt = stringResource(R.string.settings_engine_update_unknown)
     val updatingEngine by viewModel.updatingEngine.collectAsStateWithLifecycle()
+    val checkingApp by viewModel.checkingApp.collectAsStateWithLifecycle()
+    val updateAvailableFmt = stringResource(R.string.about_update_available)
+    val updateInstallLabel = stringResource(R.string.about_update_install)
+    val updateCurrentMsg = stringResource(R.string.about_update_current)
+    val updateFailedMsg = stringResource(R.string.about_update_check_failed)
 
     // Re-read the Instagram login state whenever Settings is shown, so it reflects a just-completed
     // (or cleared) login when the login screen pops back here.
     androidx.compose.runtime.LaunchedEffect(Unit) { viewModel.refreshInstagram() }
 
     ObserveAsEvents(viewModel.messages) { message ->
+        if (message is SettingsMessage.AppUpdateAvailable) {
+            // The install card lives on Home (progress, permission, failures); the action leads there.
+            val result =
+                snackbarHostState.showSnackbar(
+                    String.format(updateAvailableFmt, message.version),
+                    actionLabel = updateInstallLabel,
+                    duration = SnackbarDuration.Long,
+                )
+            if (result == SnackbarResult.ActionPerformed) onOpenHome()
+            return@ObserveAsEvents
+        }
         val text =
             when (message) {
                 is SettingsMessage.Plain -> message.text
@@ -85,6 +104,9 @@ fun SettingsScreen(
                         EngineUpdateOutcome.AlreadyCurrent -> engineCurrentMsg
                         is EngineUpdateOutcome.Unrecognised -> String.format(engineUnknownFmt, outcome.raw)
                     }
+                SettingsMessage.AppUpToDate -> updateCurrentMsg
+                SettingsMessage.AppCheckFailed -> updateFailedMsg
+                is SettingsMessage.AppUpdateAvailable -> return@ObserveAsEvents
             }
         snackbarHostState.showSnackbar(text)
     }
@@ -238,7 +260,11 @@ fun SettingsScreen(
             }
 
             SettingsSection(stringResource(R.string.settings_about)) {
-                AboutSection(onOpenFailed = { scope.launch { snackbarHostState.showSnackbar(openFailedMsg) } })
+                AboutSection(
+                    onOpenFailed = { scope.launch { snackbarHostState.showSnackbar(openFailedMsg) } },
+                    checkingUpdate = checkingApp,
+                    onCheckUpdate = viewModel::checkAppUpdateNow,
+                )
                 Spacer(Modifier.height(Spacing.lg))
                 Text(stringResource(R.string.settings_legal), style = MaterialTheme.typography.titleSmall)
                 Spacer(Modifier.height(Spacing.xs))

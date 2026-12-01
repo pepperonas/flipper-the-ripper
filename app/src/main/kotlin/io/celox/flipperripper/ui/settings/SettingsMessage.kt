@@ -15,4 +15,13 @@ sealed interface SettingsMessage {
 
     /** How an engine update turned out; the screen picks the wording. */
     data class EngineUpdate(val outcome: EngineUpdateOutcome) : SettingsMessage
+
+    /** A newer app release exists; the Home screen now shows its install card. */
+    data class AppUpdateAvailable(val version: String) : SettingsMessage
+
+    /** The installed build is the newest release. */
+    data object AppUpToDate : SettingsMessage
+
+    /** The release could not be fetched (offline, site and GitHub both unreachable). */
+    data object AppCheckFailed : SettingsMessage
 }
