@@ -8,7 +8,7 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <title>Flipper the Ripper — Free Android Video Downloader</title>
-  <meta name="description" content="Save public videos from YouTube, Instagram, TikTok, Facebook, X and Dailymotion to your Android gallery. Share a link, get the file. Free and open source.">
+  <meta name="description" content="Save public videos, music and pictures from YouTube, Instagram, TikTok, Facebook, X and Dailymotion and hundreds more sites to your Android gallery. Share a link, get the file. Free and open source.">
   <meta name="robots" content="index, follow, max-image-preview:large, max-snippet:-1">
   <meta name="author" content="Martin Pfeffer">
   <meta name="application-name" content="Flipper the Ripper">
@@ -31,7 +31,7 @@
   <meta property="og:site_name" content="Flipper the Ripper">
   <meta property="og:url" content="https://flipper-the-ripper.celox.io/">
   <meta property="og:title" content="Flipper the Ripper — Rip it. Keep it.">
-  <meta property="og:description" content="Free, open-source Android app that saves public videos from YouTube, Instagram, TikTok, Facebook, X and Dailymotion to your gallery. Share a link, get the file.">
+  <meta property="og:description" content="Free, open-source Android app that saves public videos and pictures from YouTube, Instagram, TikTok, Facebook, X and Dailymotion and hundreds more sites to your gallery. Share a link, get the file.">
   <meta property="og:locale" content="en_US">
   <meta property="og:locale:alternate" content="de_DE">
   <meta property="og:locale:alternate" content="es_ES">
@@ -45,7 +45,7 @@
   <meta property="og:image:alt" content="A cartoon dolphin with headphones leaping out of a phone, videos flying into a download arrow — Flipper the Ripper, Rip it. Keep it.">
   <meta name="twitter:card" content="summary_large_image">
   <meta name="twitter:title" content="Flipper the Ripper — Rip it. Keep it.">
-  <meta name="twitter:description" content="Free, open-source Android video downloader for YouTube, Instagram, TikTok, Facebook, X and Dailymotion. No account, no ads, no tracking.">
+  <meta name="twitter:description" content="Free, open-source Android downloader for YouTube, Instagram, TikTok, Facebook, X and Dailymotion and hundreds more sites. No account, no ads, no tracking.">
   <meta name="twitter:image" content="https://flipper-the-ripper.celox.io/assets/og.jpg?v=16">
   <meta name="twitter:image:alt" content="Flipper the Ripper — a cartoon dolphin leaping out of a phone, videos flying into a download arrow.">
 
@@ -60,7 +60,7 @@
    "FTR",
    "Flipper"
   ],
-  "description": "Free, open-source Android app that saves publicly accessible videos from YouTube, Instagram, TikTok, Facebook, X and Dailymotion to the phone's gallery. Share a link to the app and the download starts. No account, no ads, no tracking.",
+  "description": "Free, open-source Android app that saves publicly accessible videos, music and pictures from YouTube, Instagram, TikTok, Facebook, X and Dailymotion, hundreds more sites and direct file links to the phone's gallery. Share a link to the app and the download starts. No account, no ads, no tracking.",
   "url": "https://flipper-the-ripper.celox.io/",
   "image": "https://flipper-the-ripper.celox.io/assets/og.jpg?v=16",
   "screenshot": "https://flipper-the-ripper.celox.io/assets/screens.jpg?v=16",
@@ -93,7 +93,10 @@
    "https://github.com/pepperonas/flipper-the-ripper"
   ],
   "featureList": [
-   "Download from YouTube, Instagram, TikTok, Facebook, X and Dailymotion",
+   "Download from YouTube, Instagram, TikTok, Facebook, X and Dailymotion and any other site yt-dlp supports",
+   "Photo posts and carousels from Instagram, TikTok and X",
+   "Google share links (share.google) and short links are followed; a Google Images result saves the picture",
+   "Links straight to a file (.mp4, .mp3, .jpg …) are saved directly",
    "Share a link to the app and the download starts automatically",
    "Quality picker: Best, 1080p, 720p, 480p or audio only",
    "Download queue: one at a time, pause and resume, reorder by dragging",
@@ -188,7 +191,7 @@
     "name": "Which sites can it download from?",
     "acceptedAnswer": {
      "@type": "Answer",
-     "text": "YouTube, Instagram, TikTok, Facebook, X and Dailymotion — publicly accessible videos only. It does not bypass DRM, paywalls or logins you do not have."
+     "text": "YouTube, Instagram, TikTok, Facebook, X, Dailymotion and any other site yt-dlp knows (Vimeo, Reddit, SoundCloud …), plus Google share links and links straight to a file — publicly accessible content only, videos, music and pictures. It does not bypass DRM, paywalls or logins you do not have."
     }
    },
    {
@@ -256,7 +259,7 @@
       <div class="hero-content">
         <p class="kicker" data-i18n="hero.kicker">Android · Open source · Free</p>
         <h1 data-i18n="hero.title">Share a link. <br>Keep the video.</h1>
-        <p class="lead" data-i18n="hero.lead">Save public videos from six platforms straight into your gallery — tap <em>Share</em>, pick Flipper the Ripper, done. No account, no ads, no tracking.</p>
+        <p class="lead" data-i18n="hero.lead">Save public videos, music and pictures from hundreds of sites straight into your gallery — tap <em>Share</em>, pick Flipper the Ripper, done. No account, no ads, no tracking.</p>
 
         <div class="cta">
           <a class="btn primary" id="dl" href="/download" type="application/vnd.android.package-archive" aria-describedby="dl-meta">
@@ -278,6 +281,7 @@
         <li class="p-fb">Facebook</li>
         <li class="p-x">X</li>
         <li class="p-dm">Dailymotion</li>
+        <li class="p-web" data-i18n="pl.more">+ hundreds more &amp; direct links</li>
       </ul>
     </section>
 
@@ -375,7 +379,7 @@
         </details>
         <details class="faq-item">
           <summary data-i18n="faq.q5">Which sites can it download from?</summary>
-          <p data-i18n="faq.q5a">YouTube, Instagram, TikTok, Facebook, X and Dailymotion — publicly accessible videos only. It does not bypass DRM, paywalls or logins you do not have.</p>
+          <p data-i18n="faq.q5a">YouTube, Instagram, TikTok, Facebook, X, Dailymotion and any other site yt-dlp knows (Vimeo, Reddit, SoundCloud …), plus Google share links and links straight to a file — publicly accessible content only, videos, music and pictures. It does not bypass DRM, paywalls or logins you do not have.</p>
         </details>
         <details class="faq-item">
           <summary data-i18n="faq.q6">How do I know the APK is genuine?</summary>

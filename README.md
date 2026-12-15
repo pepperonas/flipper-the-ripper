@@ -4,7 +4,7 @@
 
 # 🎬 Flipper the Ripper
 
-**A modern, open-source Android app to download publicly accessible videos from YouTube, Instagram, TikTok, Facebook, X and Dailymotion.**
+**A modern, open-source Android app to download publicly accessible videos, music and pictures — from YouTube, Instagram, TikTok, Facebook, X, Dailymotion and the hundreds of other sites yt-dlp knows, plus links that point straight at a file.**
 
 <p>
   <a href="https://flipper-the-ripper.celox.io"><img alt="Website: flipper-the-ripper.celox.io" height="56" src="https://img.shields.io/badge/%F0%9F%8C%90_Website-flipper--the--ripper.celox.io-7B4DFF?style=for-the-badge"></a>
@@ -14,10 +14,10 @@
 
 <h3>👉 <a href="https://flipper-the-ripper.celox.io">flipper-the-ripper.celox.io</a> — features, install guide, FAQ and always the newest APK</h3>
 
-[![version](https://img.shields.io/badge/version-1.15.1-7B4DFF?style=for-the-badge&logo=android&logoColor=white)](https://github.com/pepperonas/flipper-the-ripper/releases/latest)
-[![unit tests](https://img.shields.io/badge/unit%20tests-450-2E9E5B?style=for-the-badge&logo=junit5&logoColor=white)](app/src/test)
-[![lines of code](https://img.shields.io/badge/lines%20of%20code-9.9k-4B6BDF?style=for-the-badge&logo=kotlin&logoColor=white)](app/src/main/kotlin)
-[![test code](https://img.shields.io/badge/test%20code-7.3k-2E9E5B?style=for-the-badge&logo=kotlin&logoColor=white)](app/src/test)
+[![version](https://img.shields.io/badge/version-1.16.0-7B4DFF?style=for-the-badge&logo=android&logoColor=white)](https://github.com/pepperonas/flipper-the-ripper/releases/latest)
+[![unit tests](https://img.shields.io/badge/unit%20tests-485-2E9E5B?style=for-the-badge&logo=junit5&logoColor=white)](app/src/test)
+[![lines of code](https://img.shields.io/badge/lines%20of%20code-11.1k-4B6BDF?style=for-the-badge&logo=kotlin&logoColor=white)](app/src/main/kotlin)
+[![test code](https://img.shields.io/badge/test%20code-7.9k-2E9E5B?style=for-the-badge&logo=kotlin&logoColor=white)](app/src/test)
 
 [![CI](https://img.shields.io/github/actions/workflow/status/pepperonas/flipper-the-ripper/ci.yml?branch=main&label=build&logo=github)](https://github.com/pepperonas/flipper-the-ripper/actions/workflows/ci.yml)
 [![Release workflow](https://img.shields.io/github/actions/workflow/status/pepperonas/flipper-the-ripper/release.yml?label=release&logo=githubactions)](https://github.com/pepperonas/flipper-the-ripper/actions/workflows/release.yml)
@@ -68,7 +68,11 @@
 ## ✨ Features
 
 - **Share integration** — tap *Share* in YouTube / Instagram / TikTok / Facebook / X / Dailymotion and pick **Flipper the Ripper**; the link is imported automatically. With auto-download on (the default) the download starts at once and the app opens **History with the new download at the top of the list**, queued or running, progress wave and all — you always see that it is happening. With auto-download off the app opens Home with the link filled in and the details loading. The app registers as a *direct* share target, so Android can offer it in the suggested row at the top of the sheet rather than only in the app list. Apps that draw their own in-app share sheet (TikTok among them) show a fixed set of destinations plus a *More* entry — the Android sheet, and the app, are one tap behind that.
-- **Clipboard detection** — copied a link instead? On launch the app offers to download a supported URL found on the clipboard.
+- **Any site, not just six** — a link to a site without its own badge (Vimeo, Reddit, SoundCloud, Twitch clips, Bandcamp …) goes to yt-dlp, which knows well over a thousand; if yt-dlp has nothing for it and the link serves a file, the file is saved. The badge then reads *Web*.
+- **Pictures and photo posts** — Instagram photos and carousels, TikTok photo series and X posts with pictures save every item, in order, into *Pictures/FlipperTheRipper*. A post with four pictures is one entry in History.
+- **Google share links and short links** — a `share.google/…` link from the Google app is followed to where it leads: to the video, or — for a Google Images result — to the picture itself, not the page around it. The usual shorteners (`bit.ly`, `search.app`, `tinyurl.com` …) are followed the same way, so the badge and the engine fit the real site.
+- **Direct file links** — a link ending in `.mp4`, `.mp3`, `.jpg`, `.png` and the like is saved as it is, with resume, no extractor involved.
+- **Clipboard detection** — copied a link instead? On launch the app offers to download it — a named platform, a Google share link or a direct file. An ordinary web page is not suggested; paste it by hand.
 - **One-tap flow** — analyse → detect platform → resolve metadata → download, with as few taps as possible (auto-download on share is configurable).
 - **Instagram sign-in, offered where it is needed** — some reels are only visible to a signed-in account. When one fails for that reason, the card (or the Home screen) says so in your language and offers **Sign in to Instagram**: a three-step wizard explains what signing in changes and what happens to the password, shows **Instagram's own login page**, and — once signed in — **restarts the failed download by itself** (from Home it loads the link again). The password is entered on Instagram, never touched by the app — only the resulting session cookie is kept, exactly as a browser does. Sign in or out any time under *Settings → Instagram*.
 - **Material 3 Expressive motion** — every screen transition is built from the theme's spring `MotionScheme` in one place (`ui/motion/ScreenTransitions.kt`): lateral fade-through with a directional slide between tabs, shared-axis rise for child screens; reduced motion collapses it to a cut.
@@ -77,7 +81,7 @@
 - **Five languages** — English, German, Spanish, Italian and French. The phone's language picks one, anything else gets English; on Android 13+ the app language can also be set on its own (*Settings → Apps → Flipper the Ripper → Language*). A test keeps every file in step with English, including format placeholders and plural forms.
 - **About & support** — Settings → About shows version/build, links to celox.io, the source and the MIT licence, and a PayPal button.
 - **Title-based filenames** — files are named after the video title (`Wie man Android Apps entwickelt.mp4`) with illegal characters sanitised.
-- **Shows up everywhere** — saved via **MediaStore** into the public *Movies* folder; instantly visible in Gallery, Google Photos and file managers.
+- **Shows up everywhere** — saved via **MediaStore** into the public *Movies*, *Music* or *Pictures* folder, whichever the file is; instantly visible in Gallery, Google Photos and file managers.
 - **True background downloads** — keep going while the screen is locked, the app is minimised, or the device is rotated (WorkManager + foreground service).
 - **A download queue you can actually manage** — downloads run **one at a time, in the order shown**, not several at once as before. The running one can be **paused** (the partly fetched file is kept, and resuming continues from that byte rather than starting over) and the waiting ones **dragged** into a different order. Finished entries swipe away — and an **Undo** in the snackbar brings a swiped entry back. One notification for the batch ("Downloading… · 2 of 5"), not one per download.
 - **Quality picker** — the Download button has a chevron that opens the options: **Best · 1080p · 720p · 480p · Audio only**, with a line under the button saying which one will happen. After *Load info* a tier the video does not reach is greyed out and the sheet says what the maximum is. A remembered default applies to shared links, so the one-tap path stays one tap.
@@ -280,6 +284,22 @@ reaches the Releases page.
 
 ## 🚀 Releases & verification
 
+> **Every user-visible change ships the whole way, in the same go — no exceptions.** A change is not
+> done when it compiles or when the tests pass; it is done when all of this is true:
+>
+> 1. **Docs updated** — `README.md` (features, routing table, FAQ, roadmap), `CONTRIBUTING.md` and
+>    `SECURITY.md` where they name what the app does, and the product page under `website/`
+>    (`index.html` + its meta tags and JSON-LD, `i18n.js` in all languages, `index.md`, `llms.txt`).
+> 2. **Badges updated** — version, unit tests, lines of code, test code (`ReadmeBadgesTest` fails on drift).
+> 3. **`CHANGELOG.md`** has the section for the new version.
+> 4. **Checks green** — `./gradlew spotlessCheck detekt testDebugUnitTest koverVerifyDebug assembleDebug`.
+> 5. **Released** — version bumped, tagged, pushed; the release workflow publishes the APK.
+> 6. **Landing page deployed** — `./website/deploy.sh`, and the site checked to serve the new
+>    version (`latest.json`, `/download`).
+>
+> A feature that sits on `main` without a release, or a release whose page still describes the old
+> app, is half a change.
+
 **Cutting a release** is three edits and a tag; everything after the tag is automated by the
 [release workflow](.github/workflows/release.yml).
 
@@ -317,6 +337,7 @@ refused as a downgrade. Versioning follows [Semantic Versioning](https://semver.
 
 - [x] Instagram sign-in for login-only reels (in-app WebView login → session reused by the extractor) — shipped in 1.2.11; offered on the failed download as a wizard that restarts it — 1.12.0
 - [x] X and Dailymotion — shipped in 1.4.0
+- [x] Any yt-dlp site, direct file links, Google share links, pictures and photo posts — shipped in 1.16.0
 - [x] Material 3 Expressive motion, one drawn mark, compact bottom bar — shipped in 1.5.0
 - [x] German translation, guarded against drift — shipped in 1.8.0
 - [x] Direct share target (suggested row of the share sheet) — shipped in 1.8.2
@@ -380,11 +401,19 @@ falls back to a configured server if the primary can't get it:
 | Platform | On-device primary | Why | Fallback |
 |----------|-------------------|-----|----------|
 | **YouTube** | bundled **yt-dlp** (default clients + QuickJS) | yt-dlp's maintained client rotation stays downloadable and the bundled QuickJS solves the JS challenges; runs from *your* IP, which YouTube blocks far less than a datacenter | server |
-| **X** | bundled **yt-dlp** | yt-dlp's `twitter` extractor talks to X's guest-token GraphQL API — no browser check, no JS challenge; a public post's video comes as a plain progressive MP4 | server |
+| **X** | X's **embed endpoint**, then bundled **yt-dlp** | `cdn.syndication.twimg.com`, the endpoint X's own embedded-post widget uses, lists every photo (saved at `name=orig`) and the same progressive MP4 yt-dlp would pick — identical file, in well under a second, no Python. yt-dlp's `twitter` extractor (guest-token GraphQL) only knows videos and stays as the fallback for what the endpoint does not serve, such as live broadcasts | server |
 | **Dailymotion** | bundled **yt-dlp** | public metadata + HLS manifest; yt-dlp's native HLS downloader assembles the segments and the bundled ffmpeg fixes the container | server |
 | **Instagram** | a hidden **WebView** (+ optional sign-in) | Instagram fingerprints the TLS handshake and hydrates the URL with JS — only a real browser gets through, and Android's WebView *is* Chromium; signing in unlocks login-only reels | server |
 | **TikTok** | a hidden **WebView** | same browser check; the URL is read from the page's `__UNIVERSAL_DATA_FOR_REHYDRATION__` JSON and fetched with a `tiktok.com` Referer + the page cookies | server |
 | **Facebook** | a hidden **WebView** (desktop UA) | the public video page embeds `browser_native_hd_url` in its HTML — but only the *desktop* page, so the extractor presents a desktop user-agent | server |
+| **Any other site** (*Web*) | bundled **yt-dlp**, then the link as a **plain file** | yt-dlp has extractors for well over a thousand sites; when it has none, the link may still serve a media file — a web page answers `text/html` and is refused, so a page is never saved as a "download" | server |
+| **A direct file link** (`….mp4`, `….jpg` …) | **plain HTTP** with resume | the link already is the file; no extractor or server has anything to add | — |
+
+Short links are followed **before** any of this: `share.google/…` (the Google app's share button),
+`search.app`, `bit.ly` and the other usual shorteners are resolved with one request, and a Google Images
+result (`google.com/imgres?imgurl=…`) is unwrapped to the picture it shows. The record then carries the
+real link, so the badge, the routing and the file name follow the actual site. When the lookup fails
+(offline), the short link is kept and followed again when the download runs.
 
 **How the engines differ:**
 

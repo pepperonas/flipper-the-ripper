@@ -9,9 +9,11 @@ import io.celox.flipperripper.data.update.AppUpdateInstaller
 import io.celox.flipperripper.domain.model.DownloadRequest
 import io.celox.flipperripper.domain.model.EngineResult
 import io.celox.flipperripper.domain.model.FormatSelection
+import io.celox.flipperripper.domain.model.Platform
 import io.celox.flipperripper.domain.model.QualityChoice
 import io.celox.flipperripper.domain.model.UpdateInstallState
 import io.celox.flipperripper.domain.repository.SettingsRepository
+import io.celox.flipperripper.domain.usecase.ExpandLinkUseCase
 import io.celox.flipperripper.domain.usecase.ObserveEngineReadyUseCase
 import io.celox.flipperripper.domain.usecase.PeekClipboardUrlUseCase
 import io.celox.flipperripper.domain.usecase.ResolveUrlUseCase
@@ -19,6 +21,7 @@ import io.celox.flipperripper.domain.usecase.ResolveVideoInfoUseCase
 import io.celox.flipperripper.domain.usecase.StartDownloadUseCase
 import io.celox.flipperripper.domain.util.AppVersions
 import io.celox.flipperripper.domain.util.DonationPrompt
+import io.celox.flipperripper.domain.util.ParsedUrl
 import io.celox.flipperripper.domain.util.UrlParser
 import io.celox.flipperripper.ui.AppNavTarget
 import io.celox.flipperripper.ui.AppNavigator
@@ -38,6 +41,7 @@ class HomeViewModel
 @Inject
 constructor(
     private val resolveUrl: ResolveUrlUseCase,
+    private val expandLink: ExpandLinkUseCase,
     private val resolveVideoInfo: ResolveVideoInfoUseCase,
     private val startDownload: StartDownloadUseCase,
     private val peekClipboardUrl: PeekClipboardUrlUseCase,
@@ -185,13 +189,15 @@ constructor(
     }
 
     fun resolve() {
-        val url = _state.value.urlInput.trim()
-        if (UrlParser.detectPlatform(url) == null) {
-            _state.update { it.copy(errorMessage = "This link is not from a supported platform.", errorKind = null) }
+        val input = _state.value.urlInput.trim()
+        val platform = UrlParser.detectPlatform(input)
+        if (platform == null) {
+            _state.update { it.copy(errorMessage = NOT_A_LINK, errorKind = null) }
             return
         }
         _state.update { it.copy(isResolving = true, errorMessage = null, errorKind = null, videoInfo = null) }
         viewModelScope.launch {
+            val url = expandedInput(input, platform)
             when (val result = resolveVideoInfo(url, FormatSelection.mode(_state.value.quality))) {
                 is EngineResult.Success ->
                     _state.update {
@@ -226,13 +232,27 @@ constructor(
      */
     fun setQuality(choice: QualityChoice) = _state.update { it.copy(quality = choice) }
 
+    /**
+     * The input with a short link replaced by where it leads, written back into the form: the field
+     * and the badge then show the real site (`share.google/…` → the YouTube video it points at).
+     */
+    private suspend fun expandedInput(input: String, platform: Platform): String {
+        val expanded = expandLink(ParsedUrl(input, platform))
+        if (expanded.url != input && _state.value.urlInput.trim() == input) {
+            _state.update { it.copy(urlInput = expanded.url, detectedPlatform = expanded.platform) }
+        }
+        return expanded.url
+    }
+
     fun download() {
         val state = _state.value
-        val platform = state.detectedPlatform ?: return
+        val detected = state.detectedPlatform ?: return
         viewModelScope.launch {
+            val url = expandedInput(state.urlInput.trim(), detected)
+            val platform = _state.value.detectedPlatform ?: detected
             val request =
                 DownloadRequest(
-                    url = state.urlInput.trim(),
+                    url = url,
                     platform = platform,
                     quality = state.quality,
                     title = state.videoInfo?.title,
@@ -255,5 +275,9 @@ constructor(
                     _state.update { it.copy(errorMessage = result.error.message, errorKind = result.error.kind) }
             }
         }
+    }
+
+    private companion object {
+        const val NOT_A_LINK = "Paste a link that starts with http:// or https://."
     }
 }

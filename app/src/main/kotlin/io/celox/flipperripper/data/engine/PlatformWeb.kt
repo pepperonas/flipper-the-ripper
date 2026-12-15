@@ -17,5 +17,7 @@ object PlatformWeb {
             Platform.YOUTUBE -> "https://www.youtube.com/"
             Platform.X -> "https://x.com/"
             Platform.DAILYMOTION -> "https://www.dailymotion.com/"
+            // Any other site: no Referer at all. Guessing one is worse than sending none.
+            Platform.WEB -> ""
         }
 }

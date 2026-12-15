@@ -129,7 +129,7 @@ constructor(
         return when (result) {
             is EngineResult.Failure -> finishWithError(id, state.title, result.error, workingDir)
             is EngineResult.Success ->
-                saveAndFinish(id, state, record, info?.title, result.value.file, workingDir, onPhase)
+                saveAndFinish(id, state, record, info?.title, result.value, workingDir, onPhase)
         }
     }
 
@@ -220,7 +220,7 @@ constructor(
         state: RunState,
         record: DownloadEntity,
         resolvedTitle: String?,
-        file: File,
+        produced: DownloadedFile,
         workingDir: File,
         onPhase: suspend (PhaseUpdate) -> Unit,
     ): RunOutcome {
@@ -228,6 +228,7 @@ constructor(
         // once made the app claim "saved" while the file was still being written.
         applyPhase(id, state, DownloadStatus.PROCESSING, state.measuredPercent, onPhase)
 
+        val file = produced.file
         val nameTitle = DownloadNaming.preferredTitle(resolvedTitle, file.nameWithoutExtension, record.title)
         val displayName = FilenameSanitizer.sanitize(nameTitle, file.extension)
         // Metadata may have resolved only after the record was created from a bare shared link, so
@@ -238,12 +239,22 @@ constructor(
         }
         return when (val saved = mediaWriter.save(file, displayName, enumMode(record.mode))) {
             is EngineResult.Success -> {
+                // The rest of a carousel or photo series. The record points at the first item, so a
+                // failure on a later one is reported but does not undo what is already saved.
+                var extraBytes = 0L
+                produced.extras.forEachIndexed { index, extra ->
+                    val extraName = FilenameSanitizer.sanitize("$nameTitle ${index + 2}", extra.extension)
+                    when (val more = mediaWriter.save(extra, extraName, enumMode(record.mode))) {
+                        is EngineResult.Success -> extraBytes += more.value.sizeBytes
+                        is EngineResult.Failure -> return finishWithError(id, state.title, more.error, workingDir)
+                    }
+                }
                 dao.markCompleted(
                     id = id,
                     status = DownloadStatus.COMPLETED.name,
                     mediaUri = saved.value.uri,
                     fileName = saved.value.displayName,
-                    sizeBytes = saved.value.sizeBytes,
+                    sizeBytes = saved.value.sizeBytes + extraBytes,
                     updatedAt = now(),
                 )
                 // Counted apart from the history, so clearing it does not reset the count. A settings
@@ -255,7 +266,7 @@ constructor(
                 notifier.notifyCompleted(
                     DownloadNotificationIds.terminal(id),
                     saved.value.displayName,
-                    MediaIntents.viewIntent(saved.value.uri, enumMode(record.mode)),
+                    MediaIntents.viewIntent(saved.value.uri, enumMode(record.mode), saved.value.displayName),
                 )
                 workingDir.deleteRecursively()
                 RunOutcome.COMPLETED

@@ -53,4 +53,14 @@ class MediaIntentsTest {
         assertThat(view.type).isEqualTo("video/*")
         assertThat(MediaIntents.viewIntent("file:///x.mp4", DownloadMode.VIDEO)).isNull()
     }
+
+    @Test
+    fun `the saved file's name decides the type, the mode only when the name says nothing`() {
+        // A photo post is requested as "video" but saved as a picture; a gallery must open it as one.
+        assertThat(MediaIntents.mimeOf(DownloadMode.VIDEO, "Post by a.jpg")).isEqualTo("image/*")
+        assertThat(MediaIntents.mimeOf(DownloadMode.VIDEO, "track.opus")).isEqualTo("audio/*")
+        assertThat(MediaIntents.mimeOf(DownloadMode.AUDIO, "clip.webm")).isEqualTo("video/*")
+        assertThat(MediaIntents.mimeOf(DownloadMode.AUDIO, null)).isEqualTo("audio/*")
+        assertThat(MediaIntents.mimeOf(DownloadMode.VIDEO, "no extension")).isEqualTo("video/*")
+    }
 }

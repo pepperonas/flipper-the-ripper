@@ -331,3 +331,14 @@ fun sampleRecord(
         createdAtEpochMs = 1_000,
         updatedAtEpochMs = 2_000,
     )
+
+/** Expands the links it was told about; every other link stays as it is, like a failed lookup. */
+class FakeLinkRepository(val targets: MutableMap<String, String> = mutableMapOf()) :
+    io.celox.flipperripper.domain.repository.LinkRepository {
+    val asked = mutableListOf<String>()
+
+    override suspend fun expand(url: String): String {
+        asked += url
+        return targets[url] ?: url
+    }
+}

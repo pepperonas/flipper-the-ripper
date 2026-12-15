@@ -216,7 +216,7 @@ h1 {
 /* ---------- platforms ---------- */
 .defs { position: absolute; }
 .p-yt { --c: #ff3d3d; } .p-ig { --c: #e1306c; } .p-tt { --c: #25f4ee; }
-.p-fb { --c: #1877f2; } .p-x { --c: #8b98a5; } .p-dm { --c: #3d8bff; }
+.p-fb { --c: #1877f2; } .p-x { --c: #8b98a5; } .p-dm { --c: #3d8bff; } .p-web { --c: #7b4dff; }
 .platforms { padding: 8px var(--gutter) 0; }
 .platforms ul {
   max-width: var(--measure); margin: 0 auto; padding: 0; list-style: none;

@@ -14,11 +14,11 @@ import org.junit.Test
 
 class UseCaseTest {
     @Test
-    fun `ResolveVideoInfo rejects unsupported url before touching engine`() =
+    fun `ResolveVideoInfo rejects text that is not a link before touching engine`() =
         runTest {
             val engine = FakeEngineRepository()
             val useCase = ResolveVideoInfoUseCase(engine, FakeVideoRepository())
-            val result = useCase("https://vimeo.com/1", DownloadMode.VIDEO)
+            val result = useCase("vimeo dot com slash one", DownloadMode.VIDEO)
             assertThat(result).isInstanceOf(EngineResult.Failure::class.java)
             assertThat((result as EngineResult.Failure).error).isInstanceOf(DownloadError.InvalidUrl::class.java)
             assertThat(engine.ensureCalls).isEqualTo(0)

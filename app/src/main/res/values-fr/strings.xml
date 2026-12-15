@@ -7,7 +7,7 @@
     <string name="nav_history">Historique</string>
     <string name="nav_settings">Réglages</string>
     <string name="home_url_label">Lien de la vidéo</string>
-    <string name="home_url_hint">Collez un lien YouTube, Instagram, TikTok, Facebook, X ou Dailymotion</string>
+    <string name="home_url_hint">Collez un lien vers une vidéo, un son ou une image</string>
     <string name="home_paste">Coller</string>
     <string name="home_clear">Effacer</string>
     <string name="home_fetch">Charger les infos</string>

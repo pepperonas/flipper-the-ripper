@@ -49,20 +49,25 @@ class UrlParserTest {
     @Test
     fun `a host is matched as a registrable domain, never as a substring`() {
         // "x.com" is a suffix of many unrelated hosts — a substring match would claim them all.
-        assertThat(UrlParser.detectPlatform("https://www.netflix.com/watch/1")).isNull()
-        assertThat(UrlParser.detectPlatform("https://www.dropbox.com/s/abc")).isNull()
-        assertThat(UrlParser.detectPlatform("https://myx.com/1")).isNull()
+        // Such hosts are downloadable as any other site — but never under the platform's name.
+        assertThat(UrlParser.detectPlatform("https://www.netflix.com/watch/1")).isEqualTo(Platform.WEB)
+        assertThat(UrlParser.detectPlatform("https://www.dropbox.com/s/abc")).isEqualTo(Platform.WEB)
+        assertThat(UrlParser.detectPlatform("https://myx.com/1")).isEqualTo(Platform.WEB)
         // A look-alike that merely *contains* a supported host must not pass either.
-        assertThat(UrlParser.detectPlatform("https://youtube.com.evil.example/watch")).isNull()
-        assertThat(UrlParser.detectPlatform("https://notyoutube.com/watch")).isNull()
+        assertThat(UrlParser.detectPlatform("https://youtube.com.evil.example/watch")).isEqualTo(Platform.WEB)
+        assertThat(UrlParser.detectPlatform("https://notyoutube.com/watch")).isEqualTo(Platform.WEB)
         // …while genuine subdomains still do.
         assertThat(UrlParser.detectPlatform("https://music.youtube.com/watch?v=x")).isEqualTo(Platform.YOUTUBE)
     }
 
     @Test
-    fun `rejects unsupported and non-http`() {
-        assertThat(UrlParser.detectPlatform("https://vimeo.com/123")).isNull()
+    fun `any other site is Web, anything that is not an http link is nothing`() {
+        assertThat(UrlParser.detectPlatform("https://vimeo.com/123")).isEqualTo(Platform.WEB)
+        assertThat(UrlParser.detectPlatform("https://share.google/9rdrEzC9sjiHm0AXV")).isEqualTo(Platform.WEB)
         assertThat(UrlParser.detectPlatform("ftp://youtube.com/x")).isNull()
+        assertThat(UrlParser.detectPlatform("https://localhost/x")).isNull()
+        assertThat(UrlParser.detectPlatform("https://exa mple.com/x")).isNull()
+        assertThat(UrlParser.detectPlatform("https://")).isNull()
         assertThat(UrlParser.detectPlatform("not a url")).isNull()
         assertThat(UrlParser.detectPlatform("")).isNull()
         assertThat(UrlParser.detectPlatform(null)).isNull()
@@ -93,10 +98,24 @@ class UrlParserTest {
     }
 
     @Test
-    fun `returns null when no supported url present`() {
-        assertThat(UrlParser.extractSupported("just some text https://example.com")).isNull()
+    fun `a link to any other site is taken when it is the only one`() {
+        assertThat(UrlParser.extractSupported("just some text https://example.com"))
+            .isEqualTo(ParsedUrl("https://example.com", Platform.WEB))
+        assertThat(UrlParser.extractSupported("no link here")).isNull()
         assertThat(UrlParser.extractSupported("")).isNull()
         assertThat(UrlParser.extractSupported(null)).isNull()
+    }
+
+    @Test
+    fun `the clipboard only suggests links that are likely downloads`() {
+        // An arbitrary page would turn every copied link into a suggestion.
+        assertThat(UrlParser.extractSuggestable("https://example.com/article")).isNull()
+        assertThat(UrlParser.extractSuggestable("https://www.tiktok.com/@a/video/9")?.platform)
+            .isEqualTo(Platform.TIKTOK)
+        assertThat(UrlParser.extractSuggestable("https://share.google/9rdrEzC9sjiHm0AXV")?.url)
+            .isEqualTo("https://share.google/9rdrEzC9sjiHm0AXV")
+        assertThat(UrlParser.extractSuggestable("see https://i.imgur.com/48ACD.png")?.url)
+            .isEqualTo("https://i.imgur.com/48ACD.png")
     }
 
     @Test

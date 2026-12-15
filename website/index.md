@@ -1,7 +1,7 @@
 <!--# block name="none" --><!--# endblock -->
 # Flipper the Ripper — Free Android Video Downloader
 
-> Share a link. Keep the video. Free, open-source (MIT) Android app that saves publicly accessible videos from YouTube, Instagram, TikTok, Facebook, X and Dailymotion to the phone's gallery. No account, no ads, no tracking.
+> Share a link. Keep the video. Free, open-source (MIT) Android app that saves publicly accessible videos, music and pictures from YouTube, Instagram, TikTok, Facebook, X and Dailymotion, hundreds more sites and direct file links to the phone's gallery. No account, no ads, no tracking.
 
 This is the Markdown version of https://flipper-the-ripper.celox.io/ for agents and text tools. A short summary with every link lives at https://flipper-the-ripper.celox.io/llms.txt.
 
@@ -45,7 +45,7 @@ This is the Markdown version of https://flipper-the-ripper.celox.io/ for agents 
 
 **How do I update?** From 1.14.0 the app installs updates itself: it sends a notification when a new release is out, downloads the APK, checks its SHA-256 and hands it to Android; your downloads and settings stay. Older versions update by installing the newer APK over the existing app. Every release is signed with the same key.
 
-**Which sites can it download from?** YouTube, Instagram, TikTok, Facebook, X and Dailymotion — publicly accessible videos only. It does not bypass DRM, paywalls or logins you do not have.
+**Which sites can it download from?** YouTube, Instagram, TikTok, Facebook, X, Dailymotion and any other site yt-dlp knows (Vimeo, Reddit, SoundCloud …), plus Google share links and links straight to a file — publicly accessible content only, videos, music and pictures. It does not bypass DRM, paywalls or logins you do not have.
 
 **How do I know the APK is genuine?** Compare its SHA-256 with the value above and check the signing certificate with `apksigner verify --print-certs`; the certificate is the same for every release since 1.0.0.
 

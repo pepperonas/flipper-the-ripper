@@ -37,6 +37,8 @@ import java.io.File
  */
 @OptIn(ExperimentalCoroutinesApi::class)
 class ShareLinkHandlerTest {
+    private val links = io.celox.flipperripper.testing.FakeLinkRepository()
+
     @get:Rule
     val mainDispatcherRule = MainDispatcherRule()
 
@@ -67,6 +69,7 @@ class ShareLinkHandlerTest {
             appNavigator = navigator,
             startDownload = StartDownloadUseCase(downloads),
             resolveUrl = ResolveUrlUseCase(),
+            expandLink = io.celox.flipperripper.domain.usecase.ExpandLinkUseCase(links),
             scope = scope,
         )
     }
@@ -85,6 +88,30 @@ class ShareLinkHandlerTest {
             }
             assertThat(downloads.enqueued).hasSize(1)
             assertThat(downloads.enqueued.first().platform).isEqualTo(Platform.INSTAGRAM)
+        }
+
+    @Test
+    fun `a google share link is followed before it is enqueued`() =
+        runTest {
+            settings.state.value = UserPreferences(autoDownloadOnShare = true)
+            links.targets["https://share.google/9rdrEzC9sjiHm0AXV"] = "http://i.imgur.com/48ACD.png"
+            handler()
+            bus.post("https://share.google/9rdrEzC9sjiHm0AXV")
+            advanceUntilIdle()
+            // The record holds the picture, not the short link — the badge, routing and file name
+            // all follow from it.
+            assertThat(downloads.enqueued.single().url).isEqualTo("http://i.imgur.com/48ACD.png")
+            assertThat(downloads.enqueued.single().platform).isEqualTo(Platform.WEB)
+        }
+
+    @Test
+    fun `a share of any other site is downloaded, not dropped`() =
+        runTest {
+            settings.state.value = UserPreferences(autoDownloadOnShare = true)
+            handler()
+            bus.post("https://vimeo.com/76979871")
+            advanceUntilIdle()
+            assertThat(downloads.enqueued.single().platform).isEqualTo(Platform.WEB)
         }
 
     @Test
@@ -142,6 +169,7 @@ class ShareLinkHandlerTest {
                 appNavigator = navigator,
                 startDownload = StartDownloadUseCase(downloads),
                 resolveUrl = ResolveUrlUseCase(),
+                expandLink = io.celox.flipperripper.domain.usecase.ExpandLinkUseCase(links),
                 scope = scope,
             )
 

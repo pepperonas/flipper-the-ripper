@@ -49,20 +49,41 @@ class EngineRoutingTest {
     fun `x and dailymotion run on the device through yt-dlp`() {
         // Both are served by yt-dlp's guest APIs (X: guest token + GraphQL; Dailymotion: public HLS) —
         // no browser fingerprint check, no JS challenge — so the bundled yt-dlp is the primary.
-        listOf(Platform.X, Platform.DAILYMOTION).forEach { platform ->
-            assertThat(EngineRouting.order(platform, serverConfigured = false, preferServer = false))
-                .containsExactly(EngineKind.ON_DEVICE)
-            assertThat(EngineRouting.order(platform, serverConfigured = true, preferServer = false))
-                .containsExactly(EngineKind.ON_DEVICE, EngineKind.SERVER)
-                .inOrder()
+        assertThat(EngineRouting.order(Platform.DAILYMOTION, serverConfigured = false, preferServer = false))
+            .containsExactly(EngineKind.ON_DEVICE)
+        assertThat(EngineRouting.order(Platform.DAILYMOTION, serverConfigured = true, preferServer = false))
+            .containsExactly(EngineKind.ON_DEVICE, EngineKind.SERVER)
+            .inOrder()
+        // X: the embed endpoint first — photos and the same MP4 yt-dlp picks, without Python; yt-dlp
+        // remains for what it does not serve, the server last.
+        assertThat(EngineRouting.order(Platform.X, serverConfigured = true, preferServer = false))
+            .containsExactly(EngineKind.X_POST, EngineKind.ON_DEVICE, EngineKind.SERVER)
+            .inOrder()
+    }
+
+    @Test
+    fun `any other site goes to yt-dlp, then tries the link as a plain file`() {
+        assertThat(EngineRouting.order(Platform.WEB, serverConfigured = false, preferServer = false))
+            .containsExactly(EngineKind.ON_DEVICE, EngineKind.DIRECT)
+            .inOrder()
+        assertThat(EngineRouting.order(Platform.WEB, serverConfigured = true, preferServer = true))
+            .containsExactly(EngineKind.SERVER, EngineKind.ON_DEVICE, EngineKind.DIRECT)
+            .inOrder()
+    }
+
+    @Test
+    fun `a link that is a media file is fetched directly, on any site, server or not`() {
+        Platform.entries.forEach { platform ->
+            assertThat(EngineRouting.order(platform, serverConfigured = true, preferServer = true, directFile = true))
+                .containsExactly(EngineKind.DIRECT)
         }
     }
 
     @Test
-    fun `usesYtDlp mirrors the on-device primary`() {
+    fun `usesYtDlp means yt-dlp is one of the on-device routes`() {
         Platform.entries.forEach { platform ->
-            val primary = EngineRouting.order(platform, serverConfigured = false, preferServer = false).single()
-            assertThat(EngineRouting.usesYtDlp(platform)).isEqualTo(primary == EngineKind.ON_DEVICE)
+            val local = EngineRouting.order(platform, serverConfigured = false, preferServer = false)
+            assertThat(EngineRouting.usesYtDlp(platform)).isEqualTo(EngineKind.ON_DEVICE in local)
         }
         assertThat(EngineRouting.usesYtDlp(Platform.X)).isTrue()
         assertThat(EngineRouting.usesYtDlp(Platform.INSTAGRAM)).isFalse()
@@ -79,11 +100,15 @@ class EngineRoutingTest {
     }
 
     @Test
-    fun `without a server there is exactly one engine to try`() {
+    fun `without a server only on-device engines are tried`() {
         Platform.entries.forEach { platform ->
             val order = EngineRouting.order(platform, serverConfigured = false, preferServer = false)
-            assertThat(order).hasSize(1)
+            assertThat(order).isEqualTo(EngineRouting.onDevice(platform))
             assertThat(order).doesNotContain(EngineKind.SERVER)
+        }
+        // Only X and Web have a second on-device route; the rest keep exactly one.
+        Platform.entries.filter { it != Platform.X && it != Platform.WEB }.forEach {
+            assertThat(EngineRouting.onDevice(it)).hasSize(1)
         }
     }
 }

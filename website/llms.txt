@@ -1,6 +1,6 @@
 # Flipper the Ripper
 
-> Free, open-source (MIT) Android app that saves publicly accessible videos from YouTube, Instagram, TikTok, Facebook, X and Dailymotion to the phone's gallery. Share a link to the app and the download starts. No account, no ads, no tracking. Not on Google Play by design; distributed as one signed APK per release. Requires Android 7.0 or later on 64-bit ARM.
+> Free, open-source (MIT) Android app that saves publicly accessible videos, music and pictures from YouTube, Instagram, TikTok, Facebook, X and Dailymotion, hundreds more sites and direct file links to the phone's gallery. Share a link to the app and the download starts. No account, no ads, no tracking. Not on Google Play by design; distributed as one signed APK per release. Requires Android 7.0 or later on 64-bit ARM.
 
 Everything below is also available without JavaScript: the page's HTML carries the current version and checksum, and `/` returns Markdown for `Accept: text/markdown`.
 
@@ -30,7 +30,8 @@ Everything below is also available without JavaScript: the page's HTML carries t
 
 ## Features
 
-- Platforms: YouTube, Instagram, TikTok, Facebook, X, Dailymotion
+- Platforms: YouTube, Instagram, TikTok, Facebook, X, Dailymotion, any other site yt-dlp supports, Google share links (share.google), short links, direct file links
+- Pictures: Instagram photos and carousels, TikTok photo series, X photo posts, Google Images results
 - Share-sheet integration and clipboard detection; one-tap download
 - Quality: Best, 1080p, 720p, 480p, audio only
 - Queue: one download at a time, pause/resume from the last byte, drag to reorder, swipe finished entries away with undo

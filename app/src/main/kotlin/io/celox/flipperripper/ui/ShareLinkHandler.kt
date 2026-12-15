@@ -4,6 +4,7 @@ import io.celox.flipperripper.di.ApplicationScope
 import io.celox.flipperripper.domain.model.DownloadRequest
 import io.celox.flipperripper.domain.model.UserPreferences
 import io.celox.flipperripper.domain.repository.SettingsRepository
+import io.celox.flipperripper.domain.usecase.ExpandLinkUseCase
 import io.celox.flipperripper.domain.usecase.ResolveUrlUseCase
 import io.celox.flipperripper.domain.usecase.StartDownloadUseCase
 import kotlinx.coroutines.CoroutineScope
@@ -41,6 +42,7 @@ constructor(
     private val appNavigator: AppNavigator,
     private val startDownload: StartDownloadUseCase,
     private val resolveUrl: ResolveUrlUseCase,
+    private val expandLink: ExpandLinkUseCase,
     @ApplicationScope private val scope: CoroutineScope,
 ) {
     /**
@@ -70,7 +72,10 @@ constructor(
     }
 
     private suspend fun handle(text: String) {
-        val parsed = resolveUrl(text) ?: return
+        val shared = resolveUrl(text) ?: return
+        // A short link (share.google, bit.ly …) is followed first, so the record carries the real site:
+        // its badge, its engine, and — for a Google Images result — the picture rather than the page.
+        val parsed = expandLink(shared)
         val prefs = preferences.filterNotNull().first()
 
         if (!prefs.autoDownloadOnShare) {

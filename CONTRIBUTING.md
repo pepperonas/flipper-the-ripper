@@ -1,6 +1,6 @@
 # Contributing to Flipper the Ripper
 
-Thanks for your interest in improving **Flipper the Ripper** — an open-source Android app (Kotlin, Jetpack Compose, Material 3 Expressive) that downloads publicly accessible videos from YouTube, Instagram, TikTok, Facebook, X and Dailymotion (a bundled yt-dlp engine for YouTube, X and Dailymotion; an on-device WebView extractor for the browser-gated platforms Instagram, TikTok and Facebook).
+Thanks for your interest in improving **Flipper the Ripper** — an open-source Android app (Kotlin, Jetpack Compose, Material 3 Expressive) that downloads publicly accessible videos, music and pictures from YouTube, Instagram, TikTok, Facebook, X, Dailymotion and any other Web site yt-dlp knows (a bundled yt-dlp engine for YouTube, X, Dailymotion and other sites; an on-device WebView extractor for the browser-gated platforms Instagram, TikTok and Facebook; plain HTTP for links that point straight at a file).
 
 This document describes how to set up your environment, the conventions we follow, and what your pull request needs to pass before it can be merged. Please read it fully before opening a PR.
 
@@ -127,6 +127,14 @@ Three conventions make the tests here worth more than their count — please kee
 **Mutate every new pin once.** Before a new test counts, put the bug back (or break the thing it guards), confirm the file actually changed, run the test and watch it go **red**. Then restore. A pin that stays green under its own mutation is checking the wrong thing — it happens more often than you would expect, usually because the test matched a comment, a fixture or a neighbouring line. Commit before a mutation run, and restore with `git checkout -- <file>`, never from a hand-made backup.
 
 **Drift guards.** Some tests read a file and hold it to a fact: badges against the build, the German strings against the English ones, the manifest against `shortcuts.xml` and `SharedText`, the ABI split against the release workflow and the README, `SECURITY.md` against the manifest's permissions, `CHANGELOG.md` against the version being built. If your PR touches any of those files, expect a guard to ask for the counterpart in the same PR — that is the guard doing its job, not an obstacle.
+
+## Definition of Done
+
+A user-visible change is finished only when it has gone all the way: docs (README, this file and
+`SECURITY.md` where they describe what the app does, and the product page in `website/`, in every
+language), badges, `CHANGELOG.md`, green checks, a tagged release, and the landing page deployed with
+`./website/deploy.sh`. The full list is in the README under
+[Releases & verification](README.md#-releases--verification).
 
 ## Pull Request Process
 

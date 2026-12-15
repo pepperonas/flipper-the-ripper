@@ -12,13 +12,19 @@ import io.celox.flipperripper.di.IoDispatcher
 import io.celox.flipperripper.domain.model.DownloadError
 import io.celox.flipperripper.domain.model.DownloadMode
 import io.celox.flipperripper.domain.model.EngineResult
+import io.celox.flipperripper.domain.util.MediaFiles
+import io.celox.flipperripper.domain.util.MediaKind
 import kotlinx.coroutines.CoroutineDispatcher
 import kotlinx.coroutines.withContext
 import java.io.File
 import javax.inject.Inject
 
 /**
- * MediaStore implementation with two code paths:
+ * MediaStore implementation. Where a file goes follows from the file itself (see [MediaFiles]):
+ * video → Movies, audio → Music, image → Pictures, each under "FlipperTheRipper". The download mode
+ * only decides when the extension says nothing.
+ *
+ * Two code paths:
  *  - API 29+ (scoped storage): insert a pending row with `RELATIVE_PATH`, stream bytes in, clear
  *    `IS_PENDING`. No storage permission required.
  *  - API 24–28 (legacy): copy into the public Movies/Music dir and trigger a media scan so the
@@ -32,10 +38,33 @@ constructor(
 ) : MediaStoreWriter {
     private companion object {
         const val SUBFOLDER = "FlipperTheRipper"
-        const val MIME_MP4 = "video/mp4"
-        const val MIME_M4A = "audio/mp4"
         const val BUFFER = 8 * 1024
     }
+
+    /** Collection, folder and MIME type for one file. */
+    private data class Target(val kind: MediaKind, val mime: String)
+
+    private fun targetFor(source: File, mode: DownloadMode): Target {
+        val ext = source.extension
+        val kind =
+            MediaFiles.kindOf(ext)
+                ?: if (mode == DownloadMode.AUDIO) MediaKind.AUDIO else MediaKind.VIDEO
+        val mime =
+            MediaFiles.mimeOf(ext)
+                ?: when (kind) {
+                    MediaKind.VIDEO -> "video/mp4"
+                    MediaKind.AUDIO -> "audio/mp4"
+                    MediaKind.IMAGE -> "image/jpeg"
+                }
+        return Target(kind, mime)
+    }
+
+    private fun directoryOf(kind: MediaKind): String =
+        when (kind) {
+            MediaKind.VIDEO -> Environment.DIRECTORY_MOVIES
+            MediaKind.AUDIO -> Environment.DIRECTORY_MUSIC
+            MediaKind.IMAGE -> Environment.DIRECTORY_PICTURES
+        }
 
     override suspend fun save(
         source: File,
@@ -49,11 +78,11 @@ constructor(
                         DownloadError.Storage("The downloaded file is missing or empty."),
                     )
                 }
-                val isVideo = mode == DownloadMode.VIDEO
+                val target = targetFor(source, mode)
                 if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) {
-                    saveScoped(source, displayName, isVideo)
+                    saveScoped(source, displayName, target)
                 } else {
-                    saveLegacy(source, displayName, isVideo)
+                    saveLegacy(source, displayName, target)
                 }
             } catch (e: java.io.IOException) {
                 EngineResult.Failure(DownloadError.Storage("Could not save the file: ${e.message}"))
@@ -62,19 +91,20 @@ constructor(
             }
         }
 
-    private fun saveScoped(source: File, displayName: String, isVideo: Boolean): EngineResult<SavedMedia> {
+    private fun saveScoped(source: File, displayName: String, target: Target): EngineResult<SavedMedia> {
         val resolver = context.contentResolver
+        val volume = MediaStore.VOLUME_EXTERNAL_PRIMARY
         val collection =
-            if (isVideo) {
-                MediaStore.Video.Media.getContentUri(MediaStore.VOLUME_EXTERNAL_PRIMARY)
-            } else {
-                MediaStore.Audio.Media.getContentUri(MediaStore.VOLUME_EXTERNAL_PRIMARY)
+            when (target.kind) {
+                MediaKind.VIDEO -> MediaStore.Video.Media.getContentUri(volume)
+                MediaKind.AUDIO -> MediaStore.Audio.Media.getContentUri(volume)
+                MediaKind.IMAGE -> MediaStore.Images.Media.getContentUri(volume)
             }
-        val relativeBase = if (isVideo) Environment.DIRECTORY_MOVIES else Environment.DIRECTORY_MUSIC
+        val relativeBase = directoryOf(target.kind)
         val values =
             ContentValues().apply {
                 put(MediaStore.MediaColumns.DISPLAY_NAME, displayName)
-                put(MediaStore.MediaColumns.MIME_TYPE, if (isVideo) MIME_MP4 else MIME_M4A)
+                put(MediaStore.MediaColumns.MIME_TYPE, target.mime)
                 put(MediaStore.MediaColumns.RELATIVE_PATH, "$relativeBase/$SUBFOLDER")
                 put(MediaStore.MediaColumns.IS_PENDING, 1)
             }
@@ -96,12 +126,9 @@ constructor(
         return EngineResult.Success(SavedMedia(uri.toString(), displayName, source.length()))
     }
 
-    private fun saveLegacy(source: File, displayName: String, isVideo: Boolean): EngineResult<SavedMedia> {
+    private fun saveLegacy(source: File, displayName: String, kind: Target): EngineResult<SavedMedia> {
         @Suppress("DEPRECATION")
-        val publicDir =
-            Environment.getExternalStoragePublicDirectory(
-                if (isVideo) Environment.DIRECTORY_MOVIES else Environment.DIRECTORY_MUSIC,
-            )
+        val publicDir = Environment.getExternalStoragePublicDirectory(directoryOf(kind.kind))
         val targetDir = File(publicDir, SUBFOLDER).apply { mkdirs() }
         val target = uniqueFile(targetDir, displayName)
         source.inputStream().use { input -> target.outputStream().use { input.copyTo(it, BUFFER) } }
@@ -110,7 +137,7 @@ constructor(
         MediaScannerConnection.scanFile(
             context,
             arrayOf(target.absolutePath),
-            arrayOf(if (isVideo) MIME_MP4 else MIME_M4A),
+            arrayOf(kind.mime),
             null,
         )
         return EngineResult.Success(

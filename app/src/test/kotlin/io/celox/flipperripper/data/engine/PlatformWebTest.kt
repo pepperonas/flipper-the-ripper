@@ -25,10 +25,12 @@ class PlatformWebTest {
     }
 
     @Test
-    fun `every platform yields a usable https referer`() {
-        Platform.entries.forEach { p ->
+    fun `every named platform yields a usable https referer, any other site none`() {
+        Platform.entries.filter { it != Platform.WEB }.forEach { p ->
             assertThat(PlatformWeb.referer(p)).startsWith("https://")
         }
+        // A guessed Referer for an unknown site is worse than none; a blank header is not sent.
+        assertThat(PlatformWeb.referer(Platform.WEB)).isEmpty()
     }
 
     @Test

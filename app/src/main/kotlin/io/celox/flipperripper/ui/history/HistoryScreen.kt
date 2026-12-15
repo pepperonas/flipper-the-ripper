@@ -509,13 +509,13 @@ private fun CardActions(
         DownloadStatus.COMPLETED -> {
             TextButton(
                 onClick = {
-                    MediaIntents.viewIntent(record.mediaUri, record.mode)?.let { context.startActivity(it) }
+                    MediaIntents.viewIntent(record.mediaUri, record.mode, record.fileName)?.let { context.startActivity(it) }
                 },
                 enabled = record.mediaUri != null,
             ) { Text(stringResource(R.string.history_open)) }
             TextButton(
                 onClick = {
-                    MediaIntents.shareIntent(record.mediaUri, record.mode)?.let { context.startActivity(it) }
+                    MediaIntents.shareIntent(record.mediaUri, record.mode, record.fileName)?.let { context.startActivity(it) }
                 },
                 enabled = record.mediaUri != null,
             ) { Text(stringResource(R.string.history_share)) }

@@ -47,6 +47,11 @@ abstract class RepositoryModule {
     abstract fun bindEngine(impl: RoutingYtDlpEngine): YtDlpEngine
 
     @Binds
+    abstract fun bindLinkRepository(
+        impl: io.celox.flipperripper.data.repository.LinkRepositoryImpl,
+    ): io.celox.flipperripper.domain.repository.LinkRepository
+
+    @Binds
     @Singleton
     abstract fun bindBackendConfigRepository(impl: BackendConfigRepositoryImpl): BackendConfigRepository
 

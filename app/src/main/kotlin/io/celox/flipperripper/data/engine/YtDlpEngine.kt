@@ -8,8 +8,15 @@ import io.celox.flipperripper.domain.model.VideoInfo
 import kotlinx.coroutines.flow.StateFlow
 import java.io.File
 
-/** A fully downloaded media file produced by the engine. */
-data class DownloadedFile(val file: File, val extension: String)
+/**
+ * A fully downloaded media file produced by the engine.
+ *
+ * [extras] holds the rest of a post with several items — an Instagram carousel, a TikTok photo
+ * series, an X post with four pictures. [file] is the first item and stays the one the record points at.
+ */
+data class DownloadedFile(val file: File, val extension: String, val extras: List<File> = emptyList()) {
+    val all: List<File> get() = listOf(file) + extras
+}
 
 /** Everything the engine needs to run one download. */
 data class DownloadSpec(

@@ -17,7 +17,7 @@
 
     <!-- Home -->
     <string name="home_url_label">Video-Link</string>
-    <string name="home_url_hint">Link von YouTube, Instagram, TikTok, Facebook, X oder Dailymotion einfügen</string>
+    <string name="home_url_hint">Link zu Video, Musik oder Bild einfügen</string>
     <string name="home_paste">Einfügen</string>
     <string name="home_clear">Leeren</string>
     <string name="home_fetch">Infos laden</string>

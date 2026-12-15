@@ -20,20 +20,38 @@ object UrlParser {
     private const val TRAILING_JUNK = ").,!?;:”’'\""
 
     /**
-     * Return the first supported URL found in [text], or null. The URL is trimmed of trailing
+     * Return the URL in [text] to download, or null when there is none. A link to a named platform
+     * wins over any other link in the same text (a share often carries a tracking link first); failing
+     * that, the first link of any site is taken as [Platform.WEB]. The URL is trimmed of trailing
      * punctuation but query parameters are preserved (yt-dlp needs them).
      */
     fun extractSupported(text: String?): ParsedUrl? {
-        if (text.isNullOrBlank()) return null
-        return URL_REGEX.findAll(text)
-            .map { it.value.trimEnd { ch -> ch in TRAILING_JUNK } }
-            .firstNotNullOfOrNull { cleaned ->
-                val platform = hostOf(cleaned)?.let(Platform::matchHost)
-                platform?.let { ParsedUrl(cleaned, it) }
-            }
+        val urls = urlsIn(text)
+        return urls.firstOrNull { it.platform != Platform.WEB } ?: urls.firstOrNull()
     }
 
-    /** Detect the platform for a single, already-isolated http(s) URL string. */
+    /**
+     * The clipboard's narrower question: is this *likely* something to download? Every copied link
+     * would otherwise turn into a suggestion. Named platforms, Google share links and links straight to
+     * a media file qualify; an arbitrary web page does not — it can still be pasted by hand.
+     */
+    fun extractSuggestable(text: String?): ParsedUrl? =
+        urlsIn(text).firstOrNull {
+            it.platform != Platform.WEB || ShortLinks.isRedirector(it.url) || MediaFiles.isDirectMediaUrl(it.url)
+        }
+
+    private fun urlsIn(text: String?): List<ParsedUrl> {
+        if (text.isNullOrBlank()) return emptyList()
+        return URL_REGEX.findAll(text)
+            .map { it.value.trimEnd { ch -> ch in TRAILING_JUNK } }
+            .mapNotNull { cleaned -> hostOf(cleaned)?.let { ParsedUrl(cleaned, Platform.forHost(it)) } }
+            .toList()
+    }
+
+    /**
+     * The platform of a single, already-isolated http(s) URL string: a named platform, [Platform.WEB]
+     * for any other site, or null when it is not an http(s) link with a host at all.
+     */
     fun detectPlatform(url: String?): Platform? {
         if (url.isNullOrBlank()) return null
         val trimmed = url.trim()
@@ -42,12 +60,13 @@ object UrlParser {
         ) {
             return null
         }
+        if (trimmed.any { it.isWhitespace() }) return null
         val host = hostOf(trimmed) ?: return null
-        return Platform.matchHost(host)
+        return Platform.forHost(host)
     }
 
     /** Extract the host from an http(s) URL without pulling in java.net (keeps domain pure). */
-    private fun hostOf(url: String): String? {
+    internal fun hostOf(url: String): String? {
         val schemeEnd = url.indexOf("://")
         if (schemeEnd < 0) return null
         val afterScheme = url.substring(schemeEnd + 3)
@@ -56,6 +75,8 @@ object UrlParser {
         val authority = if (end < 0) afterScheme else afterScheme.substring(0, end)
         // Strip optional userinfo@ and :port.
         val hostPart = authority.substringAfterLast('@').substringBefore(':')
-        return hostPart.ifBlank { null }
+        // A host has at least one dot (or is an IP literal); "https://localhost" or "http://foo" is not
+        // a link anybody shares, and accepting it would let any word with a scheme pass as a site.
+        return hostPart.takeIf { it.contains('.') && it.none { ch -> ch.isWhitespace() } }
     }
 }

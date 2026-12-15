@@ -39,6 +39,8 @@ import org.junit.Test
 
 @OptIn(ExperimentalCoroutinesApi::class)
 class HomeViewModelTest {
+    private val links = io.celox.flipperripper.testing.FakeLinkRepository()
+
     @get:Rule
     val mainDispatcherRule = MainDispatcherRule()
 
@@ -69,12 +71,14 @@ class HomeViewModelTest {
             appNavigator = navigator,
             startDownload = StartDownloadUseCase(downloadRepo),
             resolveUrl = ResolveUrlUseCase(),
+            expandLink = io.celox.flipperripper.domain.usecase.ExpandLinkUseCase(links),
             scope = CoroutineScope(StandardTestDispatcher(testScheduler)).also { handlerScopes += it },
         ).also { handler = it }
 
     private fun TestScope.createViewModel() =
         HomeViewModel(
             resolveUrl = ResolveUrlUseCase(),
+            expandLink = io.celox.flipperripper.domain.usecase.ExpandLinkUseCase(links),
             resolveVideoInfo = ResolveVideoInfoUseCase(engineRepo, videoRepo),
             startDownload = StartDownloadUseCase(downloadRepo),
             peekClipboardUrl = PeekClipboardUrlUseCase(clipboardRepo),
@@ -239,10 +243,10 @@ class HomeViewModelTest {
         }
 
     @Test
-    fun `resolve on unsupported url sets error without calling engine`() =
+    fun `resolve on text that is not a link sets error without calling engine`() =
         runTest {
             val vm = createViewModel()
-            vm.onUrlChange("https://vimeo.com/1")
+            vm.onUrlChange("vimeo.com/1")
             vm.resolve()
             advanceUntilIdle()
             assertThat(vm.state.value.errorMessage).isNotNull()

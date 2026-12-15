@@ -42,7 +42,7 @@ constructor(
                 .asSequence()
                 .map { clip.getItemAt(it) }
                 .flatMap { item -> sequenceOf(item.text?.toString(), item.httpUriOrNull()) }
-                .firstNotNullOfOrNull { UrlParser.extractSupported(it) }
+                .firstNotNullOfOrNull { UrlParser.extractSuggestable(it) }
         }
 
     /**

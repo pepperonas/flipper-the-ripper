@@ -12,6 +12,32 @@ section for the version in `app/build.gradle.kts` exists before anything is tagg
 
 ## [Unreleased]
 
+## [1.16.0] - 2026-12-15
+
+Any site, pictures, and the links the Google app shares.
+
+### Added
+- **Any site, not just six.** A link to a site without its own badge (Vimeo, Reddit, SoundCloud,
+  Twitch clips …) is no longer turned away: it goes to yt-dlp, which knows well over a thousand sites,
+  and when yt-dlp has nothing for it but the link serves a file, the file is saved. Such links carry the
+  badge *Web*. A web page is never saved as a "download".
+- **Google share links and short links.** A `share.google/…` link from the Google app is followed to
+  where it leads. A YouTube video gets the YouTube badge and engine; a Google Images result saves the
+  picture itself, not the page around it. `search.app`, `bit.ly`, `tinyurl.com` and the other usual
+  shorteners are followed the same way.
+- **Links straight to a file** (`.mp4`, `.mp3`, `.jpg`, `.png` …) are saved as they are, with resume.
+- **Pictures and photo posts.** Instagram photos and carousels, TikTok photo series and X posts with
+  pictures save every item in order, as one entry in History. X posts are now read through the
+  endpoint X's own embedded-post widget uses: pictures at original size, and the same video file as
+  before, without starting yt-dlp — which on the phone took minutes to give up on a picture post.
+- Pictures land in *Pictures/FlipperTheRipper*; every file now goes to Movies, Music or Pictures by
+  what it is, with its real type, so the gallery opens it with the right app.
+
+### Changed
+- The clipboard only suggests links that are likely downloads (a named platform, a Google share link,
+  a direct file) — not every copied web page.
+- The link field hint no longer lists six platforms.
+
 ## [1.15.1] - 2026-12-01
 
 Updates show up sooner, and you can ask for one yourself.

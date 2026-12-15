@@ -15,6 +15,13 @@ enum class Platform(val displayName: String) {
     FACEBOOK("Facebook"),
     X("X"),
     DAILYMOTION("Dailymotion"),
+
+    /**
+     * Any other site. yt-dlp knows well over a thousand of them (Vimeo, Reddit, SoundCloud, Twitch
+     * clips …), and a link straight to a media file needs no extractor at all, so the app no longer
+     * turns a link away just because its site has no badge of its own.
+     */
+    WEB("Web"),
     ;
 
     companion object {
@@ -41,6 +48,9 @@ enum class Platform(val displayName: String) {
                 "dailymotion.com" to DAILYMOTION,
                 "dai.ly" to DAILYMOTION,
             )
+
+        /** The named platform for [host], or [WEB] for any other site. */
+        fun forHost(host: String): Platform = matchHost(host) ?: WEB
 
         internal fun matchHost(host: String): Platform? {
             val h = host.lowercase().trimEnd('.')

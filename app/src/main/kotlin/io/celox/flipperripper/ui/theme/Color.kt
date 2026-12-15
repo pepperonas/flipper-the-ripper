@@ -53,4 +53,6 @@ fun Platform.accentColor(): Color =
         // secondary tone, which reads on both themes.
         Platform.X -> Color(0xFF8B98A5)
         Platform.DAILYMOTION -> Color(0xFF0066DC)
+        // Any other site: the app's own accent, since there is no brand to borrow.
+        Platform.WEB -> AccentSeed
     }

@@ -21,7 +21,13 @@ import javax.inject.Inject
 import javax.inject.Singleton
 
 /** What the WebView managed to pull off a page. */
-data class ExtractedMedia(val mediaUrl: String, val title: String?, val thumbnailUrl: String?)
+data class ExtractedMedia(
+    val mediaUrl: String,
+    val title: String?,
+    val thumbnailUrl: String?,
+    /** Every item of the post in order — one for a single video or photo, several for a carousel. */
+    val items: List<String> = listOf(mediaUrl),
+)
 
 /**
  * Extracts a direct video URL from platforms that only serve one to a real browser.
@@ -52,7 +58,7 @@ constructor(@ApplicationContext private val context: Context) {
             val interception = CompletableDeferred<String>()
             val shortcode = shortcodeOf(url)
             val mediaId = shortcode?.let { InstagramMediaId.fromShortcode(it) }
-            val pageUrl = embedUrlFor(url, platform, shortcode)
+            val pageUrl = embedUrlFor(url, platform, shortcode, INSTAGRAM_CODE.find(url)?.groupValues?.get(1))
             CookieManager.getInstance().setAcceptCookie(true)
 
             val webView =
@@ -123,21 +129,31 @@ constructor(@ApplicationContext private val context: Context) {
         return runCatching {
             val obj = JSONObject(json)
             val media = obj.optString("video_url").ifBlank { null } ?: return null
+            val listed = obj.optJSONArray("items")
+            val items =
+                (0 until (listed?.length() ?: 0))
+                    .mapNotNull { listed?.optString(it)?.ifBlank { null } }
+                    .map(MediaUrl::decodeEscapes)
+                    .distinct()
+            // Whichever path produced this — structured JSON or the raw-HTML regex — it may still
+            // carry JSON escapes; the regex path certainly does.
+            val first = MediaUrl.decodeEscapes(media)
             ExtractedMedia(
-                // Whichever path produced this — structured JSON or the raw-HTML regex — it may still
-                // carry JSON escapes; the regex path certainly does.
-                mediaUrl = MediaUrl.decodeEscapes(media),
+                mediaUrl = first,
                 title = obj.optString("title").ifBlank { null },
                 thumbnailUrl = obj.optString("thumb").ifBlank { null },
+                items = items.ifEmpty { listOf(first) },
             )
         }.getOrNull()
     }
 
     /** A reel renders (and, when visible to this session, plays) on its embed route; that is what we load. */
-    private fun embedUrlFor(url: String, platform: Platform, shortcode: String?): String =
+    private fun embedUrlFor(url: String, platform: Platform, shortcode: String?, kind: String?): String =
         when (platform) {
+            // A photo post lives under /p/, a reel under /reel/; each embeds on its own route.
             Platform.INSTAGRAM ->
-                shortcode?.let { "https://www.instagram.com/reel/$it/embed/captioned/" } ?: url
+                shortcode?.let { "https://www.instagram.com/${if (kind == "p") "p" else "reel"}/$it/embed/captioned/" }
+                    ?: url
             else -> url
         }
 
@@ -176,6 +192,8 @@ constructor(@ApplicationContext private val context: Context) {
  * `.mp4` sweep is the last resort. [mediaId] is always a validated base-10 number ([InstagramMediaId]) or
  * null, so baking it into the script carries no injection risk.
  */
+// One string template — the page script; its length is the script's, not tangled Kotlin.
+@Suppress("LongMethod")
 internal fun buildExtractJs(platform: Platform, mediaId: String?): String {
     val idLiteral = mediaId?.let { "'$it'" } ?: "null"
     val platformLiteral = "'${platform.name.lowercase()}'"
@@ -184,10 +202,18 @@ internal fun buildExtractJs(platform: Platform, mediaId: String?): String {
           var MEDIA_ID = $idLiteral;
           var PLATFORM = $platformLiteral;
           var done = false;
-          function report(url, title, thumb) {
+          function report(url, title, thumb, items) {
             if (done || !url) return;
             done = true;
-            console.log('FLIP:' + JSON.stringify({video_url:url, title:title||'', thumb:thumb||''}));
+            console.log('FLIP:' + JSON.stringify({video_url:url, title:title||'', thumb:thumb||'', items:items||[url]}));
+          }
+          function igBest(it) {
+            // One Instagram item: its video if it has one, else the largest rendition of the picture.
+            if (!it) return null;
+            var v = it.video_versions && it.video_versions[0] && it.video_versions[0].url;
+            if (v) return v;
+            var c = it.image_versions2 && it.image_versions2.candidates && it.image_versions2.candidates[0];
+            return c ? c.url : null;
           }
           function meta(p){ var e=document.querySelector('meta[property="'+p+'"]'); return e?e.content:''; }
           function apiGrab() {
@@ -202,12 +228,16 @@ internal fun buildExtractJs(platform: Platform, mediaId: String?): String {
               }).then(function(j){
                 if (!j) return;
                 var it = j.items && j.items[0]; if (!it) return;
-                var vv = it.video_versions && it.video_versions[0] && it.video_versions[0].url;
-                if (!vv) return;
-                var title = (it.user && it.user.username) ? 'Video by ' + it.user.username : '';
+                // A carousel lists its items under carousel_media; a single post is its own item.
+                var parts = it.carousel_media && it.carousel_media.length ? it.carousel_media : [it];
+                var items = parts.map(igBest).filter(function(u){ return !!u; });
+                if (!items.length) return;
+                var hasVideo = !!(it.video_versions && it.video_versions.length);
+                var who = (it.user && it.user.username) ? it.user.username : '';
+                var title = who ? (hasVideo ? 'Video by ' : 'Post by ') + who : '';
                 var thumb = it.image_versions2 && it.image_versions2.candidates
                             && it.image_versions2.candidates[0] && it.image_versions2.candidates[0].url;
-                report(vv, title, thumb);
+                report(items[0], title, thumb, items);
               }).catch(function(){});
             } catch (e) {}
           }
@@ -219,7 +249,20 @@ internal fun buildExtractJs(platform: Platform, mediaId: String?): String {
               var scope = JSON.parse(el.textContent).__DEFAULT_SCOPE__ || {};
               var d = scope['webapp.video-detail'];
               var it = d && d.itemInfo && d.itemInfo.itemStruct;
-              if (!it || !it.video) return null;
+              if (!it) return null;
+              var who = it.author && it.author.uniqueId ? '@' + it.author.uniqueId : '';
+              // A photo series ("/photo/" links) carries its pictures in imagePost instead of a video.
+              var imgs = it.imagePost && it.imagePost.images;
+              if (imgs && imgs.length) {
+                var pics = imgs.map(function(im){
+                  var l = im.imageURL && im.imageURL.urlList; return l && l[0];
+                }).filter(function(u){ return !!u; });
+                if (pics.length) {
+                  return { url: pics[0], items: pics, title: it.desc || (who ? 'Photos by ' + who : ''),
+                           thumb: pics[0] };
+                }
+              }
+              if (!it.video) return null;
               var vid = it.video;
               var url = vid.playAddr
                      || (vid.bitrateInfo && vid.bitrateInfo[0] && vid.bitrateInfo[0].PlayAddr
@@ -236,7 +279,7 @@ internal fun buildExtractJs(platform: Platform, mediaId: String?): String {
               if (v) { try { v.muted = true; v.play(); } catch (e) {} }
               if (PLATFORM === 'tiktok') {
                 var t = tiktokBlob();
-                if (t) { report(t.url, t.title, t.thumb); return; }
+                if (t) { report(t.url, t.title, t.thumb, t.items); return; }
               }
               // Decode every \uXXXX, not a hand-picked few: missing \u002F is what once sent a
               // TikTok URL to the downloader with its slashes escaped.
@@ -251,6 +294,18 @@ internal fun buildExtractJs(platform: Platform, mediaId: String?): String {
                    || raw.match(/"video_url":"([^"]+)"/)
                    || raw.match(/"video_versions":\[\{[^}]*?"url":"([^"]+)"/)
                    || raw.match(/(https:\/\/[^"'\s]+?\.mp4[^"'\s]*)/);
+              // An Instagram photo post (signed out) has no video at all: its embed carries the picture
+              // as display_url, a carousel each item's under edge_sidecar_to_children.
+              if (!m && PLATFORM === 'instagram') {
+                var pics = [], re = /"(?:video_url|display_url)":"([^"]+)"/g, hit;
+                while ((hit = re.exec(raw)) !== null) { if (pics.indexOf(hit[1]) < 0) pics.push(hit[1]); }
+                // A carousel's cover repeats its first item; the indexOf check above drops the copy.
+                if (pics.length) {
+                  var owner = raw.match(/"username":"([^"]+)"/);
+                  report(pics[0], meta('og:title') || (owner ? 'Post by ' + owner[1] : ''), meta('og:image'), pics);
+                  return;
+                }
+              }
               if (!m && v && v.src && v.src.indexOf('http')===0) m=[null, v.src];
               if (!m) return;
               var u = raw.match(/"owner":\{[^}]*?"username":"([^"]+)"/) || raw.match(/"username":"([^"]+)"/);
