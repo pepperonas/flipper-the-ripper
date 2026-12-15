@@ -42,4 +42,17 @@ class PlatformWebTest {
         assertThat(webViewUserAgent(Platform.TIKTOK)).isEqualTo(MOBILE_CHROME_UA)
         assertThat(webViewUserAgent(Platform.TIKTOK)).contains("Mobile")
     }
+
+    @Test
+    fun `account cookies only go to the platform's own media hosts`() {
+        assertThat(PlatformWeb.isMediaHost(Platform.INSTAGRAM, "scontent-fra5-1.cdninstagram.com")).isTrue()
+        assertThat(PlatformWeb.isMediaHost(Platform.INSTAGRAM, "video.xx.fbcdn.net")).isTrue()
+        assertThat(PlatformWeb.isMediaHost(Platform.TIKTOK, "v16-webapp-prime.tiktok.com")).isTrue()
+        assertThat(PlatformWeb.isMediaHost(Platform.TIKTOK, "p16-sign-va.tiktokcdn.com")).isTrue()
+        // A stranger, a lookalike, or another platform's CDN gets no cookie.
+        assertThat(PlatformWeb.isMediaHost(Platform.INSTAGRAM, "evil.example")).isFalse()
+        assertThat(PlatformWeb.isMediaHost(Platform.INSTAGRAM, "cdninstagram.com.evil.example")).isFalse()
+        assertThat(PlatformWeb.isMediaHost(Platform.TIKTOK, "scontent.cdninstagram.com")).isFalse()
+        assertThat(PlatformWeb.isMediaHost(Platform.WEB, "anything.example")).isFalse()
+    }
 }

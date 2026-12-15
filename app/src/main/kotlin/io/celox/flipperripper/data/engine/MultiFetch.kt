@@ -14,7 +14,8 @@ internal object MultiFetch {
     fun fetchAll(
         fetcher: HttpMediaFetcher,
         urls: List<String>,
-        headers: Map<String, String>,
+        /** Headers per item: cookies may only go to some of the hosts a post lists. */
+        headersFor: (url: String) -> Map<String, String>,
         spec: DownloadSpec,
         baseName: String,
         isCancelled: () -> Boolean,
@@ -30,7 +31,7 @@ internal object MultiFetch {
                 return@forEachIndexed
             }
             val fetched =
-                fetcher.fetch(url, headers, spec.workingDir, name, spec.resume, isCancelled) { copied, total ->
+                fetcher.fetch(url, headersFor(url), spec.workingDir, name, spec.resume, isCancelled) { copied, total ->
                     val fraction = if (total > 0) copied.toFloat() / total else 0f
                     onProgress(DownloadProgress(overallPercent(index, urls.size, fraction), null, "transfer"))
                 }

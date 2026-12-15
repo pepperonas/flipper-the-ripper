@@ -12,6 +12,15 @@ section for the version in `app/build.gradle.kts` exists before anything is tagg
 
 ## [Unreleased]
 
+## [1.16.1] - 2026-12-15
+
+### Security
+- **Account cookies only go where they belong.** A post with several items (new in 1.16.0) sent the
+  cookies worked out for its first item to every item, and for Instagram those include the signed-in
+  account's session. Cookies now go only to the platform's own media hosts (Instagram/Facebook and
+  TikTok CDNs), and a redirect to another host drops them — before, a CDN redirecting elsewhere would
+  have carried them along.
+
 ## [1.16.0] - 2026-12-15
 
 Any site, pictures, and the links the Google app shares.

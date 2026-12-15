@@ -16,6 +16,7 @@ import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.withContext
+import okhttp3.HttpUrl.Companion.toHttpUrlOrNull
 import java.io.File
 import java.io.IOException
 import java.util.concurrent.ConcurrentHashMap
@@ -80,7 +81,7 @@ constructor(
                     MultiFetch.fetchAll(
                         fetcher = fetcher,
                         urls = media.items,
-                        headers = mediaHeaders(spec.platform, media.mediaUrl),
+                        headersFor = { url -> mediaHeaders(spec.platform, url) },
                         spec = spec,
                         baseName = FilenameSanitizer.sanitizeBase(media.title ?: spec.processId),
                         isCancelled = { cancelled[spec.processId] == true },
@@ -119,7 +120,12 @@ constructor(
             "Sec-Fetch-Dest" to "video",
             "Sec-Fetch-Mode" to "no-cors",
             "Sec-Fetch-Site" to "cross-site",
-            "Cookie" to cookieHeaderFor(platform, mediaUrl),
+            "Cookie" to
+                if (PlatformWeb.isMediaHost(platform, mediaUrl.toHttpUrlOrNull()?.host.orEmpty())) {
+                    cookieHeaderFor(platform, mediaUrl)
+                } else {
+                    ""
+                },
         )
 
     private fun plausible(file: java.io.File): Boolean =

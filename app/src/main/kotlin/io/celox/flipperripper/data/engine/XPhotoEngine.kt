@@ -67,7 +67,7 @@ constructor(@IoDispatcher private val ioDispatcher: CoroutineDispatcher) : YtDlp
                     MultiFetch.fetchAll(
                         fetcher = fetcher,
                         urls = post.mediaUrls,
-                        headers = mapOf("User-Agent" to MOBILE_CHROME_UA, "Referer" to "https://x.com/"),
+                        headersFor = { mapOf("User-Agent" to MOBILE_CHROME_UA, "Referer" to "https://x.com/") },
                         spec = spec,
                         baseName = FilenameSanitizer.sanitizeBase(post.title),
                         isCancelled = { cancelled[spec.processId] == true },

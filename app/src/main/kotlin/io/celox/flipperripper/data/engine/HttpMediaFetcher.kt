@@ -1,6 +1,8 @@
 package io.celox.flipperripper.data.engine
 
 import io.celox.flipperripper.domain.util.MediaFiles
+import okhttp3.HttpUrl.Companion.toHttpUrlOrNull
+import okhttp3.Interceptor
 import okhttp3.OkHttpClient
 import okhttp3.Request
 import okhttp3.Response
@@ -13,6 +15,9 @@ import java.io.OutputStream
 import java.util.concurrent.TimeUnit
 
 /** The response was a web page or another non-media type — there is no file to save here. */
+/** The host a request was built for, carried along redirects as a request tag. */
+internal data class OriginHost(val host: String?)
+
 class NotMediaException(val contentType: String?) : IOException("not a media file ($contentType)")
 
 /**
@@ -54,6 +59,7 @@ class HttpMediaFetcher(
         val request =
             Request.Builder()
                 .url(if (upgradeCleartext) secure(url) else url)
+                .tag(OriginHost::class.java, OriginHost(secureHost(url)))
                 .apply { headers.forEach { (k, v) -> if (v.isNotBlank()) header(k, v) } }
                 .apply { if (alreadyHave > 0) header("Range", "bytes=$alreadyHave-") }
                 .get()
@@ -136,6 +142,26 @@ class HttpMediaFetcher(
             OkHttpClient.Builder()
                 .connectTimeout(20, TimeUnit.SECONDS)
                 .readTimeout(5, TimeUnit.MINUTES)
+                .addNetworkInterceptor(::dropCookieOffOrigin)
                 .build()
+
+        /**
+         * A redirect copies every header to the next hop, and OkHttp only drops `Authorization` when
+         * the host changes — a `Cookie` header set by hand would follow a CDN's redirect to any host.
+         * This runs on every hop and removes it once the host is no longer the one it was meant for.
+         */
+        internal fun dropCookieOffOrigin(chain: Interceptor.Chain): Response {
+            val request = chain.request()
+            val origin = request.tag(OriginHost::class.java)?.host
+            val hop =
+                if (origin != null && request.url.host != origin && request.header("Cookie") != null) {
+                    request.newBuilder().removeHeader("Cookie").build()
+                } else {
+                    request
+                }
+            return chain.proceed(hop)
+        }
+
+        private fun secureHost(url: String): String? = url.toHttpUrlOrNull()?.host
     }
 }

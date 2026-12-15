@@ -101,4 +101,24 @@ class HttpMediaFetcherTest {
         assertThat(HttpMediaFetcher.secure("HTTP://a.example/x.jpg")).isEqualTo("https://a.example/x.jpg")
         assertThat(HttpMediaFetcher.secure("https://a.example/x.jpg")).isEqualTo("https://a.example/x.jpg")
     }
+
+    @Test
+    fun `a cookie follows a redirect on the same host, never to another one`() {
+        val other = MockWebServer().apply { start() }
+        try {
+            // localhost -> 127.0.0.1: the same machine, but a different host name, as a CDN handing
+            // off to a foreign host would be.
+            val elsewhere = other.url("/final.jpg").toString().replace("localhost", "127.0.0.1")
+            server.enqueue(MockResponse().setResponseCode(302).setHeader("Location", "/hop"))
+            server.enqueue(MockResponse().setResponseCode(302).setHeader("Location", elsewhere))
+            other.enqueue(MockResponse().setHeader("Content-Type", "image/jpeg").setBody("JPG"))
+            val url = server.url("/start").toString().replace("127.0.0.1", "localhost")
+            fetcher.fetch(url, mapOf("Cookie" to "sessionid=secret"), tmp.root, "item", false, { false }) { _, _ -> }
+            assertThat(server.takeRequest().getHeader("Cookie")).isEqualTo("sessionid=secret")
+            assertThat(server.takeRequest().getHeader("Cookie")).isEqualTo("sessionid=secret")
+            assertThat(other.takeRequest().getHeader("Cookie")).isNull()
+        } finally {
+            other.shutdown()
+        }
+    }
 }

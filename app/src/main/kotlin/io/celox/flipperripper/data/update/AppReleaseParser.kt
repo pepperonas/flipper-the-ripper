@@ -91,8 +91,12 @@ object AppReleaseParser {
     private fun apkOf(version: String, name: String, url: String, size: Long, sha256: String): InstallableApk? {
         val sha = sha256.lowercase()
         val ok =
-            version.isNotBlank() && APK_NAME.matches(name) && size > 0 && SHA256.matches(sha) &&
-                APK_URL_PREFIXES.any { url.startsWith(it) } && url.endsWith("/$name")
+            version.isNotBlank() &&
+                APK_NAME.matches(name) &&
+                size > 0 &&
+                SHA256.matches(sha) &&
+                APK_URL_PREFIXES.any { url.startsWith(it) } &&
+                url.endsWith("/$name")
         return if (ok) InstallableApk(version, name, url, size, sha) else null
     }
 }
