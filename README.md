@@ -23,11 +23,11 @@
 [![Release workflow](https://img.shields.io/github/actions/workflow/status/pepperonas/flipper-the-ripper/release.yml?label=release&logo=githubactions)](https://github.com/pepperonas/flipper-the-ripper/actions/workflows/release.yml)
 [![instrumented](https://img.shields.io/badge/instrumented-25-2E9E5B?logo=android&logoColor=white)](app/src/androidTest)
 [![Coverage](https://img.shields.io/badge/coverage-%E2%89%A580%25-brightgreen?logo=kotlin)](https://github.com/pepperonas/flipper-the-ripper/actions/workflows/ci.yml)
-[![APK size](https://img.shields.io/badge/APK-53.6%20MB-4B6BDF?logo=android&logoColor=white)](#-download)
+[![APK size](https://img.shields.io/badge/APK-53.7%20MB-4B6BDF?logo=android&logoColor=white)](#-download)
 [![ABI](https://img.shields.io/badge/ABI-arm64--v8a%20only-4B6BDF?logo=arm&logoColor=white)](#-download)
 [![engine](https://img.shields.io/badge/engine-yt--dlp%20via%20youtubedl--android%200.18.1-C00?logo=youtube&logoColor=white)](#-the-download-engine--and-why)
 [![JDK](https://img.shields.io/badge/JDK-17-ED8B00?logo=openjdk&logoColor=white)](#%EF%B8%8F-build)
-[![platforms](https://img.shields.io/badge/platforms-6-8A63FF?logo=youtube&logoColor=white)](#-features)
+[![sites](https://img.shields.io/badge/sites-6%20named%20%2B%201000%2B%20via%20yt--dlp-8A63FF?logo=youtube&logoColor=white)](#-features)
 [![languages](https://img.shields.io/badge/languages-EN%20%C2%B7%20DE%20%C2%B7%20ES%20%C2%B7%20IT%20%C2%B7%20FR-0E7C86?logo=googletranslate&logoColor=white)](app/src/main/res)
 [![Kotlin](https://img.shields.io/badge/Kotlin-2.0-7F52FF?logo=kotlin&logoColor=white)](https://kotlinlang.org)
 [![Compose](https://img.shields.io/badge/Jetpack%20Compose-1.11-3DDC84?logo=android&logoColor=white)](https://developer.android.com/jetpack/compose)
@@ -349,7 +349,6 @@ refused as a downgrade. Versioning follows [Semantic Versioning](https://semver.
 - [ ] ~~Subtitle download~~ — dropped, not wanted
 - [ ] ~~Playlist / multi-item downloads~~ — dropped, not wanted
 - [ ] F-Droid distribution
-- [ ] Additional platforms supported by yt-dlp (opt-in)
 - [ ] Bundle a JS runtime + PO-token provider + `curl_cffi` impersonation to fully cover YouTube/TikTok (see Known limitations)
 
 ## ❓ FAQ
